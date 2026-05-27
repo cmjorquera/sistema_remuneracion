@@ -1,0 +1,225 @@
+ /* ===== Modal de guardado (SweetAlert2) ===== */
+:root{
+  --ok:#004E8C;
+  --ok-hover:#0B63B1;
+  --cancel:#6B7280;
+  --cancel-hover:#4B5563;
+  --azul:#004E8C; /* paleta usada en tus tablas - coherencia */ 
+}
+
+/* Contenedor del modal */
+.swal2-popup.modal-nice{
+  width: 863px !important;           /* más ancho */
+  max-width: 92vw !important;
+  border-radius: 18px !important;
+  padding: 26px 37px !important;
+  box-shadow: 0 12px 40px rgba(0,0,0,.15) !important;
+  border: 1px solid rgba(0,0,0,.06);
+}
+
+/* Título */
+.swal2-title.modal-nice-title{
+  font-size: 26px !important;
+  font-weight: 800 !important;
+  color: #4a4f58 !important;
+  margin: 4px 0 10px !important;
+}
+
+/* Contenido HTML */
+.swal2-html-container.modal-nice-body{
+  margin: 0 !important;
+  font-size: 16px !important;
+  color: #5a6270 !important;
+}
+
+/* Ícono nativo arriba */
+.swal2-icon.swal2-question{
+  border: 3px solid rgba(11,94,215,.25) !important;
+  color: var(--azul) !important;
+  box-shadow: 0 0 0 6px rgba(11,94,215,.06);
+  margin: 0 auto 8px !important;
+}
+
+/* Botones en una fila */
+.swal2-actions.modal-nice-actions{
+  display: flex !important;
+  flex-direction: row !important;
+  gap: 12px !important;
+  margin-top: 18px !important;
+  width: 100%;
+}
+.swal2-styled.btn-cc,
+.btn-cc{ 
+  flex: 1 1 0; 
+  width: 100%; 
+  border-radius: 12px !important; 
+  padding: 12px 18px !important; 
+  font-weight: 700 !important; 
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Cancelar (gris neutro) */
+.swal2-styled.btn-cancel,
+.btn-cancel{
+  background: var(--cancel) !important;
+  color:#fff !important;
+  border:1px solid rgba(75,85,99,.85) !important;
+}
+.swal2-styled.btn-cancel:hover,
+.swal2-styled.btn-cancel:focus,
+.btn-cancel:hover,
+.btn-cancel:focus{
+  background: var(--cancel-hover) !important;
+}
+
+/* Confirmar (azul institucional) */
+.swal2-styled.btn-ok,
+.btn-ok{
+  background: var(--ok) !important;
+  color:#fff !important;
+  border:1px solid rgba(0,78,140,.75) !important;
+}
+.swal2-styled.btn-ok:hover,
+.swal2-styled.btn-ok:focus,
+.btn-ok:hover,
+.btn-ok:focus{
+  background: var(--ok-hover) !important;
+}
+
+.swal2-popup.modal-comparacion-registro{
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(0, 78, 140, .18) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .18) !important;
+  border-radius: 18px !important;
+}
+
+.swal2-html-container.modal-comparacion-registro-body{
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: visible !important;
+}
+
+.modal-comparacion-shell{
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 18px;
+}
+
+.modal-comparacion-header{
+  background: linear-gradient(180deg, #1e72b7 0%, #0f5c9d 55%, #0b4f8c 100%);
+  color: #fff;
+  padding: 14px 18px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(7, 53, 96, .75);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12);
+}
+
+.modal-comparacion-header-title{
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: .1px;
+  padding-right: 12px;
+}
+
+.modal-comparacion-close{
+  border: 0;
+  background: rgba(255,255,255,.14);
+  color: #fff;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  font-size: 22px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex: 0 0 28px;
+  transition: background-color .15s ease, transform .15s ease;
+}
+
+.modal-comparacion-close:hover{
+  background: rgba(255,255,255,.24);
+  transform: scale(1.03);
+}
+
+.modal-comparacion-content{
+  padding: 18px 18px 0;
+  color: #2b2b2b;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.swal2-actions.modal-comparacion-registro-actions{
+  justify-content: stretch !important;
+  margin-top: 18px !important;
+  padding: 0 18px 18px !important;
+}
+
+.swal2-styled.modal-comparacion-registro-confirm,
+.modal-comparacion-registro-confirm{
+  flex: 0 0 38% !important;
+  width: 38% !important;
+  min-width: 180px;
+  background: #004E8C !important;
+  color: #fff !important;
+  border: 1px solid rgba(0, 78, 140, .7) !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+
+.swal2-styled.modal-comparacion-registro-confirm:hover,
+.swal2-styled.modal-comparacion-registro-confirm:focus,
+.swal2-styled.modal-comparacion-registro-confirm:active,
+.modal-comparacion-registro-confirm:hover,
+.modal-comparacion-registro-confirm:focus,
+.modal-comparacion-registro-confirm:active{
+  background: #0B63B1 !important;
+  border-color: rgba(11, 99, 177, .8) !important;
+  box-shadow: 0 0 0 0.2rem rgba(0, 78, 140, .18) !important;
+}
+
+
+/* Mini tabla del resumen */
+.cc-mini{
+  width:100%;
+  border-collapse: collapse;
+  font-size:14px;
+}
+.cc-mini thead th{
+  text-align:left;
+  padding:8px 0 6px;
+  border-bottom:1px solid #ddd;
+  color:#2f3b4a;
+}
+.cc-mini td{
+  padding:10px 0;
+  border-bottom:1px solid #f0f0f0;
+  color:#3d4552;
+}
+.cc-mini .txt-right{ text-align:right; }
+.cc-mini .row-strong td{
+  border-bottom:none;
+  font-weight:700;
+  color:#242a33;
+}
+
+/* Responsive */
+@media (max-width: 480px){
+  .swal2-popup.modal-nice{ width:auto !important; padding:22px 20px !important; }
+  .swal2-title.modal-nice-title{ font-size:22px !important; }
+  .swal2-html-container.modal-nice-body{ font-size:15px !important; }
+}
+
+
+
+
+
+

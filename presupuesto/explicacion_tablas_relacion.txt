@@ -1,0 +1,277 @@
+# 📊 Estructura de Base de Datos - Sistema de Distribución Docente
+
+## 🧠 Contexto General
+
+Este sistema gestiona la distribución de horas de funcionarios (principalmente docentes) en distintos colegios.
+Un funcionario puede trabajar en **uno o más colegios**, y en cada colegio puede tener una distribución distinta por año.
+Por lo tanto, todas las tablas operativas se basan en la combinación:
+
+👉 **(id_funcionario + id_colegio + ano)**
+
+---
+
+## 🧩 Entidades Principales
+
+### 👤 funcionario
+
+Tabla base de personas.
+
+* id_funcionario (PK)
+* datos personales (nombre, run, etc.)
+
+---
+
+### 🏫 colegio
+
+Tabla de colegios.
+
+* id_colegio (PK)
+* información institucional
+
+---
+
+### 🔗 funcionario_colegio
+
+Relación N:M entre funcionarios y colegios.
+
+* id_funcionario (FK)
+* id_colegio (FK)
+* vigente
+
+🔒 PK compuesta:
+
+* (id_funcionario, id_colegio)
+
+---
+
+## 📘 Tablas Operativas (Distribución de Horas)
+
+Estas tablas representan distintas dimensiones del cálculo docente.
+
+⚠️ Regla clave:
+Cada tabla debe tener **UN SOLO registro por combinación**:
+👉 (id_funcionario, id_colegio, ano)
+
+---
+
+### 📗 clasificacion_docente
+
+Define el contexto docente.
+
+* id_funcionario
+* id_colegio
+* ano
+* horas_total
+* prof_jefe
+* jefe_departamento
+* coordinador
+* id_tipo_coordinador
+* id_nivel_educativo
+* asignatura_1
+* asignatura_2
+* asignatura_3
+* electivo_depto
+
+---
+
+### 📙 horas_lectivas_docente
+
+* id_funcionario
+* id_colegio
+* ano
+* hl_asig1
+* hl_asig2
+* hl_asig3
+* hl_electiva
+* hl_acomp_coach
+* hl_form_asamblea
+* hl_turno_lectura
+* hl_total = hl_asig1 + hl_asig2 + hl_asig3 + hl_electiva + hl_acomp_coach + hl_form_asamblea + hl_turno_lectura
+
+---
+
+### 📕 horas_no_lectivas_docente
+
+* id_funcionario
+* id_colegio
+* ano
+* planificacion
+* jefatura_curso
+* tutoria
+* perfeccionamiento_martes
+* academia_contrato
+* extra_programaticas
+* laboratorio
+* encargado_epc
+* turno_almuerzo
+* turno_patio
+* turno_entrada_salida
+* otras_horas
+* descripcion_otras
+* total = planificacion + jefatura_curso + tutoria + perfeccionamiento_martes + academia_contrato + extra_programaticas + laboratorio + encargado_epc + turno_almuerzo + turno_patio + turno_entrada_salida + otras_horas
+
+---
+
+### 📘 horas_tecnico_pedagogicas_docente
+
+* id_funcionario
+* id_colegio
+* ano
+* coordinacion
+* jefe_departamento
+* encargado_utp
+* otras_horas
+* descripcion_otras
+* total
+
+---
+
+### 📓 horas_no_docentes_docente
+
+* id_funcionario
+* id_colegio
+* ano
+* horas
+* descripcion
+* total_horas_no_docentes
+
+---
+
+## 🔐 Reglas de Integridad
+
+### ✔ UNIQUE (en todas las tablas operativas)
+
+```sql
+(id_funcionario, id_colegio, ano)
+```
+
+👉 Garantiza:
+
+* No duplicidad
+* Consistencia lógica
+
+---
+
+### ✔ FOREIGN KEYS
+
+Todas las tablas operativas deben tener:
+
+```sql
+id_funcionario → funcionario(id_funcionario)
+id_colegio → colegio(id_colegio)
+```
+
+---
+
+## 📊 Tabla de Resumen (Snapshot Anual)
+
+### 🟢 resumen_distribucion_docente
+
+Esta tabla almacena un **resumen consolidado anual** de la distribución de horas.
+
+👉 Es una tabla de tipo:
+📸 **Snapshot histórico**
+
+Permite:
+
+* Auditoría por año
+* Reportes rápidos
+* Comparaciones históricas
+* Evitar recalcular constantemente
+
+---
+
+### 📌 Estructura
+
+* id (PK)
+* id_funcionario (FK)
+* id_colegio (FK)
+* ano
+
+#### 🔢 Datos históricos
+
+* horas_contrato
+
+#### 📊 Totales consolidados
+
+* horas_lectivas_total
+* horas_no_docentes_total
+* horas_tecnico_pedagogicas_total
+
+#### 🧮 Cálculos finales
+
+* total_horas_distribuidas
+* diferencia_con_ht
+* jornada_cronologica
+
+#### ⏱ Control
+
+* created_at
+* updated_at
+
+---
+
+### 🔐 Restricción UNIQUE
+
+```sql
+(id_funcionario, id_colegio, ano)
+```
+
+---
+
+### 🔗 Relaciones
+
+* id_funcionario → funcionario
+* id_colegio → colegio
+
+---
+
+## 🧠 Filosofía del Diseño
+
+### 🔹 Tablas operativas
+
+* Guardan datos base
+* Se pueden recalcular
+
+### 🔹 Tabla resumen
+
+* Guarda resultados finales
+* Optimiza rendimiento
+* Permite trazabilidad histórica
+
+---
+
+## 🚀 Regla General del Sistema
+
+👉 Si el dato es:
+
+* 🔄 dinámico → NO se guarda (se calcula)
+* 📸 histórico → SÍ se guarda (snapshot)
+
+---
+
+## 📈 Ejemplo de uso
+
+Un funcionario puede tener:
+
+| Funcionario | Colegio | Año  | Total Horas |
+| ----------- | ------- | ---- | ----------- |
+| 8           | 1       | 2025 | 44          |
+| 8           | 1       | 2026 | 38          |
+| 8           | 2       | 2026 | 30          |
+
+---
+
+## 🏁 Conclusión
+
+Este modelo permite:
+
+✔ Escalabilidad
+✔ Consistencia de datos
+✔ Alto rendimiento
+✔ Auditoría histórica
+✔ Integración con dashboards
+
+---
+
+Este documento sirve como referencia para desarrollo, mantenimiento y generación de código (ej: Codex, backend PHP, etc.).

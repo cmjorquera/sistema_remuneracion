@@ -1,0 +1,433 @@
+/* ============================================================
+   PERSONAL.CSS — Estilos del módulo ficha funcionario (tab.php)
+   Cubre: tab.php · personal/dat_personal.php y derivados
+   ============================================================ */
+
+:root {
+    --per-blue:      #004e92;
+    --per-blue-dark: #0d3b66;
+    --per-blue-mid:  #00529a;
+    --per-border:    #dbe4ef;
+    --per-text:      #1f2a37;
+    --per-muted:     #637083;
+    --per-bg:        #eef4fb;
+}
+
+/* ---- Page shell ---- */
+body.personal-body {
+    background:
+        radial-gradient(circle at top left, rgba(0,78,146,.12), transparent 28%),
+        linear-gradient(180deg, #edf3f9 0%, #f8fbff 100%);
+    min-height: 100vh;
+}
+
+.personal-wrap {
+    max-width: min(1400px, calc(100vw - 24px));
+    margin: 12px auto 40px;
+    padding: 0 12px;
+}
+
+/* ---- Tab navigation ---- */
+.personal-tabs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 0;
+    margin: 0;
+    padding: 6px 8px 0;
+    border: 1px solid var(--per-border);
+    border-bottom: 0;
+    border-radius: 10px 10px 0 0;
+    background: #f8fbff;
+    box-shadow: 0 6px 16px rgba(15,23,42,.05);
+    list-style: none;
+}
+
+.personal-tab-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 34px;
+    padding: 7px 10px;
+    border-radius: 8px 8px 0 0;
+    color: var(--per-blue);
+    font-weight: 700;
+    font-size: 12.5px;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background .12s ease, color .12s ease;
+}
+
+.personal-tab-link:hover {
+    background: rgba(0,78,146,.06);
+    color: var(--per-blue-dark);
+}
+
+.personal-tab-link.active {
+    color: #fff;
+    background: linear-gradient(135deg, var(--per-blue), var(--per-blue-mid));
+    box-shadow: 0 -2px 14px rgba(0,78,146,.16);
+}
+
+/* ---- Tab content area ---- */
+.personal-content {
+    border: 1px solid var(--per-border);
+    border-radius: 0 0 10px 10px;
+    background: rgba(255,255,255,.97);
+    box-shadow: 0 6px 16px rgba(15,23,42,.06);
+    overflow: hidden;
+}
+
+/* ---- Personal data shell (inside content) ---- */
+.personal-shell {
+    display: grid;
+    gap: 10px;
+    padding: 12px;
+}
+
+/* ---- Hero banner ---- */
+.personal-hero {
+    border-radius: 14px;
+    padding: 14px 20px;
+    color: #fff;
+    background: linear-gradient(135deg, rgba(13,59,102,.99), rgba(0,82,154,.94));
+    box-shadow: 0 10px 22px rgba(11,58,102,.14);
+    position: relative;
+    overflow: hidden;
+}
+
+.personal-hero::before {
+    content: "";
+    position: absolute;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.05);
+    top: -70px; right: -50px;
+    pointer-events: none;
+}
+
+.personal-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+    color: rgba(255,255,255,.75);
+    font-size: .68rem;
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.personal-title {
+    margin: 0;
+    color: #fff;
+    font-size: clamp(1.1rem, 2vw, 1.75rem);
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+/* ---- Panel / section card ---- */
+.personal-panel {
+    border: 1px solid #dce7f2;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 4px 12px rgba(15,23,42,.04);
+    overflow: hidden;
+}
+
+.personal-panel__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--per-border);
+    background: #f8fbff;
+}
+
+.personal-section-title {
+    margin: 0;
+    color: #243447;
+    font-size: .95rem;
+    font-weight: 800;
+}
+
+/* ---- Form layout ---- */
+.personal-form {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) 150px;
+    gap: 14px;
+    padding: 12px 14px;
+}
+
+.personal-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(140px,1fr));
+    gap: 8px 12px;
+    align-items: end;
+}
+
+.personal-field--wide  { grid-column: span 2; }
+.personal-field--full  { grid-column: 1 / -1; }
+
+.personal-field label,
+.personal-field .txtcampo {
+    display: block;
+    margin-bottom: 2px;
+    color: #243447;
+    font-size: .73rem;
+    font-weight: 700;
+}
+
+.personal-field input,
+.personal-field select {
+    width: 100% !important;
+    height: 31px;
+    margin: 0;
+    padding: 4px 9px;
+    border: 1px solid #c9d9eb;
+    border-radius: 7px;
+    background: #fff;
+    color: var(--per-text);
+    font-size: .82rem;
+    box-sizing: border-box;
+}
+
+.personal-field input:focus,
+.personal-field select:focus {
+    border-color: var(--per-blue-mid);
+    outline: 0;
+    box-shadow: 0 0 0 3px rgba(0,82,154,.12);
+}
+
+/* ---- Photo card ---- */
+.personal-photo-card {
+    align-self: start;
+    border: 1px solid #dce7f2;
+    border-radius: 10px;
+    background: #f8fbff;
+    padding: 10px;
+    text-align: center;
+}
+
+.personal-photo-card img {
+    width: 118px;
+    height: 118px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid #c9d9eb;
+    background: #fff;
+}
+
+/* ---- Action bar ---- */
+.personal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 0 14px 12px;
+}
+
+.personal-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 6px 14px;
+    border: 1px solid #c9d9eb;
+    border-radius: 7px;
+    background: #fff;
+    color: var(--per-blue);
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform .08s ease, box-shadow .15s ease;
+}
+
+.personal-btn--primary {
+    border-color: var(--per-blue);
+    background: linear-gradient(135deg, var(--per-blue), var(--per-blue-mid));
+    color: #fff;
+}
+
+.personal-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 16px rgba(0,78,146,.12);
+}
+
+/* ---- "En construcción" stub ---- */
+.tab-stub {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 48px 24px;
+    color: var(--per-muted);
+}
+
+.tab-stub i { font-size: 2.5rem; opacity: .35; }
+.tab-stub p { margin: 0; font-size: .95rem; }
+
+/* ---- Panel body / footer padding helpers ---- */
+.per-body  { padding: 12px 14px; }
+.per-foot  { padding:  0 14px 14px; }
+.per-scroll-x { overflow-x: auto; }
+
+/* ---- Inline checkbox row ---- */
+.per-field-check {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+}
+.per-field-check label {
+    margin: 0;
+    font-weight: 600;
+}
+
+/* ---- Section separator inside a panel ---- */
+.per-section-sep {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #dce7f2;
+}
+
+.per-section-label {
+    font-size: .8rem;
+    font-weight: 700;
+    color: #243447;
+    margin: 0 0 8px;
+}
+
+/* ---- Horario weekly grid ---- */
+.per-horario-wrap { overflow-x: auto; }
+
+.per-horario-tabla {
+    border-collapse: collapse;
+    min-width: 500px;
+}
+
+.per-horario-tabla th,
+.per-horario-tabla td {
+    border: 1px solid #c9d9eb;
+    padding: 4px 6px;
+    text-align: center;
+    vertical-align: middle;
+    font-size: .78rem;
+}
+
+.per-horario-tabla th {
+    background: #f0f5fb;
+    font-weight: 700;
+}
+
+.per-horario-dia {
+    padding: 4px 8px;
+    font-weight: 600;
+    text-align: left !important;
+    white-space: nowrap;
+}
+
+.per-horario-tabla select {
+    width: 62px;
+    height: 26px;
+    padding: 2px 4px;
+    font-size: .74rem;
+    border: 1px solid #c9d9eb;
+    border-radius: 5px;
+    background: #fff;
+}
+
+.per-horario-totales {
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+.per-horario-totales th,
+.per-horario-totales td {
+    border: 1px solid #c9d9eb;
+    padding: 5px 10px;
+    font-size: .78rem;
+    vertical-align: middle;
+}
+
+.per-horario-totales th {
+    background: #f0f5fb;
+    font-weight: 700;
+    text-align: center;
+}
+
+.per-horario-sel {
+    width: 62px;
+    height: 26px;
+    padding: 2px 4px;
+    font-size: .74rem;
+    border: 1px solid #c9d9eb;
+    border-radius: 5px;
+    background: #fff;
+}
+
+.per-horario-input {
+    width: 72px;
+    height: 26px;
+    text-align: center;
+    font-size: .78rem;
+    border: 1px solid #c9d9eb;
+    border-radius: 5px;
+    padding: 2px 4px;
+    box-sizing: border-box;
+}
+
+/* ---- Generic table inside personal pages ---- */
+.per-tabla {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .78rem;
+}
+
+.per-tabla th {
+    background: #f0f5fb;
+    color: #243447;
+    font-weight: 700;
+    padding: 7px 10px;
+    border: 1px solid #dce7f2;
+    white-space: nowrap;
+}
+
+.per-tabla td {
+    padding: 6px 10px;
+    border: 1px solid #dce7f2;
+    color: var(--per-text);
+    vertical-align: middle;
+}
+
+.per-tabla tbody tr:nth-child(odd)  { background: #fff; }
+.per-tabla tbody tr:nth-child(even) { background: #f8fbff; }
+.per-tabla tbody tr:hover           { background: #edf4fb; }
+
+.per-tabla select { height: 26px; padding: 2px 6px; font-size: .75rem; border: 1px solid #c9d9eb; border-radius: 5px; }
+.per-tabla input[type="text"] { height: 26px; padding: 2px 6px; font-size: .75rem; border: 1px solid #c9d9eb; border-radius: 5px; }
+
+.per-empty {
+    text-align: center;
+    color: #637083;
+    padding: 20px;
+    font-style: italic;
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 1100px) {
+    .personal-form { grid-template-columns: 1fr; }
+    .personal-photo-card { justify-self: start; }
+    .personal-grid { grid-template-columns: repeat(3, minmax(140px,1fr)); }
+}
+
+@media (max-width: 760px) {
+    .personal-wrap { margin-top: 8px; }
+    .personal-tabs { grid-template-columns: repeat(2, 1fr); }
+    .personal-grid { grid-template-columns: repeat(2, 1fr); }
+    .personal-field--wide { grid-column: auto; }
+    .personal-actions { flex-direction: column; }
+}

@@ -1,0 +1,307 @@
+===============================================================================
+EXPLICACIÓN TÉCNICA: admin_historico.php (VERSIÓN ACTUALIZADA)
+===============================================================================
+
+OBJETIVO DEL MÓDULO
+-------------------------------------------------------------------------------
+El archivo admin_historico.php es el encargado de ADMINISTRAR los snapshots
+mensuales de la tabla:
+
+→ historico_datos_funcionarios
+
+Este módulo NO realiza análisis ni gráficos.
+Su función es controlar la creación, estado y contenido del histórico.
+
+-------------------------------------------------------------------------------
+CONCEPTO CLAVE
+-------------------------------------------------------------------------------
+
+Un snapshot es una "foto" del sistema en un momento específico (mes y año).
+
+Ejemplo:
+- Enero 2026 → datos congelados
+- Febrero 2026 → nueva foto
+- Marzo 2026 → nueva foto
+
+Cada snapshot guarda el estado COMPLETO de los funcionarios vigentes.
+
+-------------------------------------------------------------------------------
+TABLA PRINCIPAL
+-------------------------------------------------------------------------------
+
+historico_datos_funcionarios
+
+Campos clave:
+
+- ano
+- mes
+- id_funcionario
+- id_colegio
+- id_ccosto (SIEMPRE = 2811)
+- datos de todas las tablas base (cd_*, hld_*, hnld_*, htpd_*, hndd_*)
+- created_at
+- updated_at
+
+IMPORTANTE:
+Esta tabla es HISTÓRICA → no se recalcula ni modifica.
+Solo se inserta o se reemplaza completamente.
+
+-------------------------------------------------------------------------------
+REGLAS DEL SISTEMA
+-------------------------------------------------------------------------------
+
+1) FILTRO SIEMPRE
+-----------------
+Todos los datos se trabajan con:
+
+- ano
+- mes
+- id_colegio
+- id_ccosto = 2811
+
+-------------------------------------------------------------------------------
+
+2) FUNCIONARIOS VIGENTES
+------------------------
+Solo se consideran:
+
+funcionario_colegio.vigente = 'si'
+
+-------------------------------------------------------------------------------
+
+3) SNAPSHOT = INSERT
+--------------------
+Nunca se usa UPDATE para el histórico.
+
+Siempre:
+
+INSERT INTO historico_datos_funcionarios
+SELECT ...
+
+-------------------------------------------------------------------------------
+FUENTE DE DATOS (TABLAS BASE)
+-------------------------------------------------------------------------------
+
+El snapshot se genera desde:
+
+- clasificacion_docente
+- horas_lectivas_docente
+- horas_no_lectivas_docente
+- horas_tecnico_pedagogicas_docente
+- horas_no_docentes_docente
+- funcionario_colegio (filtro vigente)
+
+-------------------------------------------------------------------------------
+MAPEO DE DATOS
+-------------------------------------------------------------------------------
+
+1) clasificacion_docente → cd_*
+
+cd.horas_total → cd_horas_total
+cd.prof_jefe → cd_prof_jefe
+cd.jefe_departamento → cd_jefe_departamento
+cd.coordinador → cd_coordinador
+cd.id_tipo_coordinador → cd_id_tipo_coordinador
+cd.id_nivel_educativo → cd_id_nivel_educativo
+cd.asignatura_1 → cd_asignatura_1
+cd.asignatura_2 → cd_asignatura_2
+cd.asignatura_3 → cd_asignatura_3
+cd.electivo_depto → cd_electivo_depto
+
+-------------------------------------------------------------------------------
+
+2) horas_lectivas_docente → hld_*
+
+hld.hl_asig1 → hld_hl_asig1
+hld.hl_asig2 → hld_hl_asig2
+hld.hl_asig3 → hld_hl_asig3
+hld.hl_electiva → hld_hl_electiva
+hld.hl_acomp_coach → hld_hl_acomp_coach
+hld.hl_form_asamblea → hld_hl_form_asamblea
+hld.hl_turno_lectura → hld_hl_turno_lectura
+hld.hl_total → hld_hl_total
+
+-------------------------------------------------------------------------------
+
+3) horas_no_lectivas_docente → hnld_*
+
+hnld.planificacion → hnld_planificacion
+hnld.jefatura_curso → hnld_jefatura_curso
+hnld.tutoria → hnld_tutoria
+hnld.perfeccionamiento_martes → hnld_perfeccionamiento_martes
+hnld.academia_contrato → hnld_academia_contrato
+hnld.extra_programaticas → hnld_extra_programaticas
+hnld.laboratorio → hnld_laboratorio
+hnld.encargado_epc → hnld_encargado_epc
+hnld.turno_almuerzo → hnld_turno_almuerzo
+hnld.turno_patio → hnld_turno_patio
+hnld.turno_entrada_salida → hnld_turno_entrada_salida
+hnld.otras_horas → hnld_otras_horas
+hnld.descripcion_otras → hnld_descripcion_otras
+hnld.total → hnld_total
+
+-------------------------------------------------------------------------------
+
+4) horas_tecnico_pedagogicas_docente → htpd_*
+
+htpd.coordinacion → htpd_coordinacion
+htpd.jefe_departamento → htpd_jefe_departamento
+htpd.encargado_utp → htpd_encargado_utp
+htpd.otras_horas → htpd_otras_horas
+htpd.descripcion_otras → htpd_descripcion_otras
+htpd.total → htpd_total
+
+-------------------------------------------------------------------------------
+
+5) horas_no_docentes_docente → hndd_*
+
+hndd.horas → hndd_horas
+hndd.descripcion → hndd_descripcion
+hndd.total_horas_no_docentes → hndd_total_horas_no_docentes
+
+-------------------------------------------------------------------------------
+FUNCIONALIDAD DEL ADMIN
+-------------------------------------------------------------------------------
+
+1) BOTÓN PRINCIPAL
+------------------
+
+"Sacar foto mensual"
+
+Este botón ejecuta el snapshot manual.
+
+Se usa SOLO como respaldo si falla el cron automático.
+
+-------------------------------------------------------------------------------
+
+2) CRON AUTOMÁTICO
+------------------
+
+Archivo:
+
+presupuesto/cron_snapshot_historico.php
+
+Debe ejecutarse el día 01 de cada mes.
+
+Regla recomendada:
+
+01 de mayo → guarda abril
+
+-------------------------------------------------------------------------------
+
+3) MODAL "Sacar foto mensual"
+-----------------------------
+
+Campos:
+
+- Año
+- Mes
+- Colegio (mostrar nombre, no ID)
+- Modo
+- Observación
+
+NO mostrar:
+- id_ccosto (siempre 2811)
+
+-------------------------------------------------------------------------------
+
+4) MODOS
+--------
+
+- Crear si no existe
+- Agregar faltantes
+- Reemplazar snapshot
+
+-------------------------------------------------------------------------------
+
+5) TABLA PRINCIPAL (DataTable)
+------------------------------
+
+Debe incluir:
+
+- Año
+- Mes
+- Estado
+- Cantidad funcionarios
+- Primera carga
+- Última actualización
+- Acciones
+
+-------------------------------------------------------------------------------
+
+6) ESTADO POR MES
+-----------------
+
+- Sin foto → 0 registros
+- Cargado → tiene datos
+
+-------------------------------------------------------------------------------
+
+7) KPI SUPERIORES
+-----------------
+
+Meses con foto:
+→ nombres de meses con datos
+
+Total funcionarios históricos:
+→ COUNT(DISTINCT id_funcionario)
+
+Última foto:
+→ MAX(created_at)
+
+Meses pendientes:
+→ meses sin registros
+
+-------------------------------------------------------------------------------
+
+8) BOTÓN "VER FUNCIONARIOS"
+---------------------------
+
+Muestra:
+
+- cantidad de funcionarios por mes
+- listado de funcionarios cargados
+
+Ejemplo:
+
+"Enero 2026 tiene 40 funcionarios cargados"
+"Febrero 2026 tiene 45 funcionarios cargados"
+
+-------------------------------------------------------------------------------
+
+9) ACCIONES VISUALES
+--------------------
+
+Reducir botones:
+
+Mostrar solo:
+
+- Ver detalle
+- Sacar foto
+
+Mover el resto a menú (3 puntos):
+
+- Ver funcionarios
+- Reemplazar
+- Eliminar
+
+-------------------------------------------------------------------------------
+CONCLUSIÓN
+-------------------------------------------------------------------------------
+
+admin_historico.php es el controlador del histórico.
+
+Permite:
+
+✔ Crear snapshots manuales
+✔ Controlar ejecución automática
+✔ Validar datos históricos
+✔ Ver estado por mes
+✔ Saber cuántos funcionarios fueron guardados
+
+Sin este módulo:
+NO existe control del histórico.
+
+===============================================================================
+FIN DEL DOCUMENTO
+===============================================================================

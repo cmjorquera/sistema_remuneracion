@@ -1,0 +1,59 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --modulo-bg-start: #edf3f9;
+    --modulo-bg-end: #f8fbff;
+    --modulo-shell-border: #dbe4ef;
+    --modulo-shell-shadow: 0 18px 42px rgba(15, 23, 42, 0.08);
+}
+
+body.modulo-presupuesto-body {
+    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    background:
+        radial-gradient(circle at top left, rgba(15, 91, 157, 0.12), transparent 28%),
+        radial-gradient(circle at top right, rgba(56, 189, 248, 0.10), transparent 24%),
+        linear-gradient(180deg, var(--modulo-bg-start) 0%, var(--modulo-bg-end) 100%);
+    min-height: 100vh;
+    color: #1f2a37;
+}
+
+.modulo-page-wrap {
+    max-width: min(1760px, calc(100vw - 36px));
+    margin: 0 auto 40px;
+    padding: 0 18px;
+}
+
+.modulo-shell {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    overflow: visible;
+}
+
+.modulo-shell-inner {
+    padding: 0;
+}
+
+@media (min-width: 992px) {
+    .modulo-shell-inner {
+        padding: 0;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .modulo-page-wrap {
+        max-width: calc(100vw - 16px);
+        padding: 0 8px;
+        margin-top: 0;
+    }
+
+    .modulo-shell {
+        border-radius: 0;
+    }
+
+    .modulo-shell-inner {
+        padding: 0;
+    }
+}

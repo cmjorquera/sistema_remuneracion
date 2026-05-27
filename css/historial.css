@@ -1,0 +1,152 @@
+/* ============================================================
+   historial.css — módulo análisis histórico (historial.php)
+   No afecta presupuesto_1.php ni ningún otro módulo
+   ============================================================ */
+
+/* --- Shell --- */
+.hst-shell {
+    background: linear-gradient(180deg, rgba(255,255,255,.98), rgba(246,249,252,.96));
+    border: 1px solid rgba(0,78,140,.08);
+    border-radius: 22px;
+    padding: 1.4rem;
+    box-shadow: 0 14px 40px rgba(15,55,90,.08);
+}
+
+/* --- Header --- */
+.hst-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(135deg, #1a3a5c, #004E8C);
+    color: #fff;
+    padding: 14px 22px;
+    border-radius: 14px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.18);
+    margin-bottom: 16px;
+}
+.hst-header-left { display: flex; align-items: center; gap: 14px; }
+.hst-header-left h4 { margin: 0; font-weight: 700; font-size: 1.05rem; }
+.hst-header-left small { display: block; opacity: .82; font-size: .82rem; }
+.hst-header-right { font-size: 30px; opacity: .72; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.3; text-align: right; }
+
+/* --- Pantalla cargando --- */
+#historial-cargando {
+    position: fixed; inset: 0; z-index: 9999;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at top, rgba(0,111,173,.12), transparent 44%),
+                linear-gradient(180deg, #f5fbff 0%, #e6f0f8 100%);
+}
+.hst-loader-box {
+    display: flex; flex-direction: column; align-items: center;
+    gap: .75rem; min-width: 240px; padding: 1.6rem 2rem;
+    border-radius: 20px;
+    background: linear-gradient(180deg,rgba(255,255,255,.97),rgba(234,243,251,.92));
+    border: 1px solid rgba(0,78,140,.12);
+    box-shadow: 0 18px 46px rgba(0,78,140,.18);
+}
+.hst-spinner {
+    width: 44px; height: 44px; border-radius: 50%;
+    border: 5px solid rgba(0,78,140,.14);
+    border-top-color: #004E8C; border-right-color: #00A3D7;
+    animation: hstSpin .8s linear infinite;
+}
+@keyframes hstSpin { to { transform: rotate(360deg); } }
+.hst-loader-text { color: #004E8C; font-size: .93rem; font-weight: 700; }
+
+/* --- Filtros --- */
+.hst-filter-card {
+    background: #fff;
+    border-radius: 14px;
+    border: 1px solid rgba(0,78,140,.08);
+    box-shadow: 0 6px 22px rgba(15,55,90,.05);
+    padding: 1rem 1.2rem;
+    margin-bottom: 1rem;
+}
+.hst-filter-title {
+    display: flex; align-items: center; gap: .5rem;
+    color: #004e8c; font-weight: 700; margin-bottom: .75rem; font-size: .93rem;
+}
+
+/* --- Tabs pills --- */
+.hst-tabs .nav-link {
+    border-radius: 30px !important;
+    padding: .38rem 1rem;
+    font-size: .87rem; font-weight: 600;
+    color: #555;
+    transition: background .18s, color .18s;
+}
+.hst-tabs .nav-link.active  { background: #004E8C !important; color: #fff !important; }
+.hst-tabs .nav-link:not(.active):hover { background: rgba(0,78,140,.08); color: #004E8C; }
+
+/* --- Panel --- */
+.hst-panel {
+    background: #fff;
+    border-radius: 14px;
+    border: 1px solid rgba(0,78,140,.07);
+    box-shadow: 0 8px 26px rgba(15,55,90,.05);
+    padding: 1.15rem;
+    margin-bottom: 1rem;
+}
+.hst-section-title {
+    display: flex; align-items: center; gap: .45rem;
+    color: #004e8c; font-weight: 700; margin-bottom: .85rem; font-size: .91rem;
+}
+
+/* --- KPI cards --- */
+.hst-kpi {
+    border-radius: 14px;
+    padding: 1rem 1.1rem;
+    min-height: 108px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    border: 1px solid transparent;
+    position: relative; overflow: hidden;
+}
+.hst-kpi-label { font-size: .71rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; opacity: .7; margin-bottom: .3rem; }
+.hst-kpi-value { font-size: 1.6rem; font-weight: 800; line-height: 1; }
+.hst-kpi-sub   { font-size: .76rem; margin-top: .3rem; opacity: .62; }
+.hst-kpi-icon  { position: absolute; right: 10px; top: 10px; font-size: 1.65rem; opacity: .14; }
+
+.kpi-blue   { background: linear-gradient(135deg,#e8f1fb,#d4e6f7); color:#003d6b; border-color:rgba(0,78,140,.14); }
+.kpi-green  { background: linear-gradient(135deg,#e6f7ef,#cff0de); color:#1a5c36; border-color:rgba(26,92,54,.16); }
+.kpi-orange { background: linear-gradient(135deg,#fff3e0,#ffe0b0); color:#7a4200; border-color:rgba(200,100,0,.16); }
+.kpi-red    { background: linear-gradient(135deg,#fce8e8,#f9d0d0); color:#7a1a1a; border-color:rgba(180,30,30,.16); }
+.kpi-teal   { background: linear-gradient(135deg,#e0f7f7,#c4eeee); color:#0d4d4d; border-color:rgba(0,130,130,.16); }
+.kpi-purple { background: linear-gradient(135deg,#f2e8fc,#e2d0f9); color:#4a1a7a; border-color:rgba(100,30,180,.16); }
+.kpi-slate  { background: linear-gradient(135deg,#f0f4f8,#e2e8f0); color:#334155; border-color:rgba(50,80,120,.12); }
+
+/* --- Estado badges --- */
+.hst-badge-ok   { background: #198754; color: #fff; }
+.hst-badge-falt { background: #fd7e14; color: #fff; }
+.hst-badge-exc  { background: #dc3545; color: #fff; }
+
+/* --- Estado panel coloreado --- */
+.hst-estado-ok   { border-left: 4px solid #198754; }
+.hst-estado-falt { border-left: 4px solid #fd7e14; }
+.hst-estado-exc  { border-left: 4px solid #dc3545; }
+
+/* --- Tablas --- */
+.hst-table-wrap { overflow-x: auto; }
+.hst-table { width: 100%; font-size: .83rem; border-collapse: collapse; }
+.hst-table th {
+    background: #f0f5fb; color: #004e8c; font-weight: 700;
+    padding: .52rem .7rem; border-bottom: 2px solid rgba(0,78,140,.13);
+    white-space: nowrap; text-align: left;
+}
+.hst-table td { padding: .44rem .7rem; border-bottom: 1px solid rgba(0,78,140,.06); vertical-align: middle; }
+.hst-table tbody tr:hover { background: rgba(0,78,140,.03); }
+.hst-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* --- Gráficos --- */
+.hst-chart-wrap { position: relative; width: 100%; min-height: 240px; max-height: 340px; }
+.hst-chart-wrap canvas { width: 100% !important; }
+
+/* --- Estado vacío --- */
+.hst-empty { text-align: center; padding: 2.2rem 1rem; color: #9aabbd; font-size: .88rem; }
+.hst-empty i { font-size: 2.1rem; display: block; margin-bottom: .4rem; }
+
+/* --- Responsive --- */
+@media (max-width: 768px) {
+    .hst-header { flex-direction: column; align-items: flex-start; gap: 6px; }
+    .hst-header-right { display: none; }
+    .hst-tabs .nav-link { padding: .33rem .72rem; font-size: .82rem; }
+}

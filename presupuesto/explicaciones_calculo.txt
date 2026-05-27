@@ -1,0 +1,265 @@
+
+
+*******************************************************************************
+LOGICA: JEFATURA DE CURSO
+*******************************************************************************
+
+
+
+*******************************************************************************
+LOGICA: ASAMBLEA COLEGIO
+*******************************************************************************
+
+1. El valor de "Asamblea Colegio" no se calcula con una fórmula adicional.
+   Solo se debe rescatar el valor configurado en la tabla:
+   `SELECT id, id_colegio, id_asignatura, ano, valor_asamblea
+    FROM calculo_asamblea`
+2. Para obtener correctamente `valor_asamblea`, se deben usar estos 3 parámetros:
+   - `id_colegio`
+   - `ano`
+   - `id_asignatura`
+3. Es importante precisar que este cálculo aplica solo para la asignatura principal.
+4. En la práctica, la lógica consiste en buscar en `calculo_asamblea` el registro que coincida con:
+   - `id_colegio`
+   - `ano`
+   - `id_asignatura` de la asignatura principal
+5. Una vez encontrado ese registro, se debe rescatar el campo:
+   - `valor_asamblea`
+RESUMEN DE PRIORIDAD
+1. Identificar la asignatura principal del docente
+2. Buscar en `calculo_asamblea` por `id_colegio`, `ano` e `id_asignatura`
+3. Mostrar o usar el valor de `valor_asamblea` encontrado en esa tabla
+
+*******************************************************************************
+LOGICA: PLANIFICACION
+*******************************************************************************
+
+1. El valor de "Planificación" no consiste en rescatar un único valor final ya calculado.
+   En este caso, la lógica considera las asignaturas asociadas al docente y trabaja con los registros de la tabla:
+   `SELECT id, id_asignatura, ano, id_colegio, h_planificacion
+    FROM calculo_planificacion`
+2. Para este cálculo se deben tomar los `id_asignatura` que correspondan a las asignaturas involucradas.
+3. Por cada `id_asignatura`, se debe buscar en `calculo_planificacion` el valor de `h_planificacion`
+   usando como filtro:
+   - `id_asignatura`
+   - `ano`
+   - `id_colegio`
+4. Una vez obtenido `h_planificacion` para cada asignatura, ese valor se debe multiplicar por el valor hora que corresponde a esa misma asignatura.
+5. El resultado final de "Planificación" se obtiene sumando todos los resultados de esas multiplicaciones.
+
+RESUMEN DE PRIORIDAD
+1. Identificar los `id_asignatura` que participan en el cálculo
+2. Buscar en `calculo_planificacion` el `h_planificacion` de cada asignatura según `id_colegio`, `ano` e `id_asignatura`
+3. Multiplicar cada `h_planificacion` por el valor hora de su asignatura
+4. Sumar todos los resultados para obtener el total final de "Planificación"
+
+
+
+
+
+*******************************************************************************
+LOGICA: JEFATURA DE CURSO
+*******************************************************************************
+
+1. La Jefatura de Curso se activa cuando el docente está marcado como Profesor Jefe:
+
+   clasificacion_docente.prof_jefe = 1
+
+2. Si prof_jefe = 1, el sistema NO debe reemplazar automáticamente el valor de:
+
+   horas_no_lectivas_docente.jefatura_curso
+
+3. Primero se debe revisar el valor actual guardado en:
+
+   horas_no_lectivas_docente.jefatura_curso
+
+4. Luego se debe buscar el valor institucional sugerido en:
+
+   calculo_jefatura.valor_jefatura
+
+   usando:
+
+   - id_colegio
+   - ano
+   - clasificacion_docente.asignatura_1
+
+5. Consulta referencial:
+
+   SELECT valor_jefatura
+   FROM calculo_jefatura
+   WHERE id_colegio = $idColegio
+     AND ano = $ano
+     AND id_asignatura = $idAsignatura
+   LIMIT 1;
+
+6. Si existe un valor institucional en calculo_jefatura, este se considera solo como
+   valor sugerido, no como valor obligatorio.
+
+7. Si no existe un valor institucional o asignatura_1 no es válida, el valor sugerido será:
+
+   0.00
+
+8. El sistema debe comparar:
+
+   - valor actual: horas_no_lectivas_docente.jefatura_curso
+   - valor sugerido: calculo_jefatura.valor_jefatura
+
+9. Si el valor actual es distinto al valor sugerido, se debe mostrar un modal de validación
+   para que el usuario decida qué valor dejar registrado.
+
+10. El modal debe permitir:
+
+   A) Mantener valor actual
+      - No modifica horas_no_lectivas_docente.jefatura_curso
+
+   B) Usar valor recomendado
+      - Guarda horas_no_lectivas_docente.jefatura_curso = calculo_jefatura.valor_jefatura
+
+   C) Ingresar nuevo valor manual
+      - Guarda horas_no_lectivas_docente.jefatura_curso con el valor ingresado por el usuario
+
+11. Si el valor actual es igual al valor sugerido, no es necesario mostrar modal.
+
+12. Si prof_jefe no es 1, el sistema no debe calcular automáticamente Jefatura de Curso.
+    En ese caso, se debe mantener el valor actual o aplicar una validación separada si se desea dejarlo en 0.00.
+
+13. La tabla calculo_jefatura funciona solo como tabla de parámetros institucionales.
+    No debe modificarse al validar o recalcular un docente individual.
+
+14. La tabla horas_no_lectivas_docente es la tabla donde queda guardado el valor real
+    aplicado al docente.
+
+RESUMEN DE PRIORIDAD
+
+1. Verificar si clasificacion_docente.prof_jefe = 1
+2. Leer valor actual desde horas_no_lectivas_docente.jefatura_curso
+3. Buscar valor sugerido en calculo_jefatura.valor_jefatura
+4. Comparar valor actual vs valor sugerido
+5. Si son distintos, mostrar modal de validación
+6. Guardar solo la opción confirmada por el usuario
+
+
+
+
+
+
+*******************************************************************************
+LOGICA: TUTORIAS
+*******************************************************************************
+
+1. Tutoría tiene dos escenarios:
+   - carga masiva / creación inicial del registro
+   - edición manual del usuario desde presupuesto
+
+2. El valor institucional solo aplica si el docente es Profesor Jefe.
+   Se obtiene desde:
+
+   SELECT valor_tutoria
+   FROM calculo_tutoria
+   WHERE id_colegio = $idColegio
+     AND ano = $ano
+     AND id_asignatura = clasificacion_docente.asignatura_1
+   LIMIT 1;
+
+3. En carga masiva o creación inicial:
+   - Si el docente es Profesor Jefe, se rescata `calculo_tutoria.valor_tutoria` según colegio, año y asignatura_1.
+   - Ese valor se guarda en `horas_no_lectivas_docente.tutoria`.
+   - Si el docente NO es Profesor Jefe, se guarda `0.00` en `horas_no_lectivas_docente.tutoria`.
+   - La tabla `calculo_tutoria` NO se modifica.
+
+4. En la pantalla de presupuesto:
+   - Si `horas_no_lectivas_docente.tutoria` tiene un valor guardado, se debe respetar siempre, incluso `0.00`.
+   - No se debe volver automáticamente al valor institucional al recargar la página.
+   - El usuario puede cambiar Tutoría a cualquier valor permitido.
+
+5. Si el usuario escribe `0.00` en Tutoría y el docente es Profesor Jefe con valor institucional mayor a `0`, se muestra una advertencia de confirmación.
+   La advertencia solo informa que existe un valor institucional recomendado; si el usuario confirma, se guarda `0.00`.
+
+6. No debe existir alerta visual permanente por diferencia con el valor institucional:
+   - sin borde amarillo
+   - sin icono de sincronización
+   - sin tooltip "este valor es distinto al institucional"
+   - sin modal de revisión al hacer clic en la celda
+
+
+RESUMEN DE PRIORIDAD
+
+1. En carga masiva: si Profesor Jefe = SI, guardar `calculo_tutoria.valor_tutoria` en `horas_no_lectivas_docente.tutoria`.
+2. En carga masiva: si Profesor Jefe = NO, guardar `0.00`.
+3. En presupuesto: usar siempre `horas_no_lectivas_docente.tutoria` si existe, incluso `0.00`.
+4. El usuario puede modificar Tutoría a cualquier valor; ese valor se mantiene al recargar.
+5. Solo advertir al guardar `0.00` para un Profesor Jefe con valor institucional mayor a `0`.
+
+
+
+
+
+*******************************************************************************
+LOGICA: PERFECCIONAMIENTO MARTES
+*******************************************************************************
+
+1. Hay dos escenarios distintos:
+   - Carga masiva / tablas del docente vacías o recién creadas con `0.00`
+   - Edición manual del usuario desde la pantalla
+
+2. En carga masiva, si el dato importado para `perfeccionamiento_martes` viene en `0`, `0.00`, `NULL` o vacío, ese valor NO debe guardarse como valor manual del docente.
+   En ese caso, durante la carga se debe rescatar el valor por defecto desde:
+
+   `calculo_perfeccionamiento_martes.valor_perfeccionamiento_martes`
+
+   usando:
+
+   `SELECT valor_perfeccionamiento_martes
+    FROM calculo_perfeccionamiento_martes
+    WHERE id_colegio = $idColegio
+      AND ano = $ano
+    LIMIT 1`
+
+   Luego debe guardarlo/sincronizarlo en:
+   `horas_no_lectivas_docente.perfeccionamiento_martes`
+
+   La tabla `calculo_perfeccionamiento_martes` NO se modifica nunca desde este flujo.
+
+3. Al abrir la pantalla de presupuesto, si `horas_no_lectivas_docente.perfeccionamiento_martes` ya tiene un valor numérico guardado, ese es el valor efectivo del docente y se debe respetar aunque sea `0.00`.
+   Ejemplo:
+   - `calculo_perfeccionamiento_martes.valor_perfeccionamiento_martes = 2.50`
+   - `horas_no_lectivas_docente.perfeccionamiento_martes = 0.00`
+   Resultado:
+   - en el input se debe mostrar `0.00`
+   - la tabla `calculo_perfeccionamiento_martes` NO se modifica
+
+4. Cuando se usa ese valor por defecto de `calculo_perfeccionamiento_martes`, el sistema debe:
+   - mantener intacta la tabla `calculo_perfeccionamiento_martes`
+   - guardar/sincronizar ese mismo valor en:
+     `horas_no_lectivas_docente.perfeccionamiento_martes`
+   - desde ese momento, la pantalla debe leerlo desde `horas_no_lectivas_docente`
+
+5. Si el usuario hace click en el input de "Perfecc. - Martes" y cambia manualmente el valor, ese nuevo valor manual pasa a ser el valor efectivo del docente.
+   En ese caso:
+   - el input debe mostrar el valor manual
+   - `calculo_perfeccionamiento_martes` sigue intacta como valor base del colegio
+   - `horas_no_lectivas_docente.perfeccionamiento_martes` debe guardar ese valor aunque sea `0.00`, `0.50` o coincida exactamente con el valor base del colegio
+
+6. Caso corregido:
+   - si el dato importado viene vacío o `0.00`
+   - y el valor base en `calculo_perfeccionamiento_martes` es `2.00`
+   - durante la carga masiva
+   el sistema debe guardar `2.00` en `horas_no_lectivas_docente.perfeccionamiento_martes`
+
+7. Caso de edición manual:
+   - si el usuario edita la celda y escribe `0.00`
+   - el sistema debe guardar `0.00` en `horas_no_lectivas_docente.perfeccionamiento_martes`
+   - al recargar la página debe seguir mostrando `0.00`
+   - la tabla `calculo_perfeccionamiento_martes` sigue intacta
+
+8. Si después de dejar manualmente `0.00`, el usuario vuelve a escribir el mismo valor que tiene la tabla institucional
+   `calculo_perfeccionamiento_martes.valor_perfeccionamiento_martes` (por ejemplo `1.50`), el sistema NO debe omitir la modificación.
+   Debe guardar igualmente ese valor en `horas_no_lectivas_docente.perfeccionamiento_martes`, porque en ese momento es una decisión manual del usuario.
+
+RESUMEN DE PRIORIDAD
+
+1. En carga masiva, si el dato importado es `0`, `0.00`, `NULL` o vacío, buscar en `calculo_perfeccionamiento_martes`.
+2. La carga masiva debe guardar el valor efectivo en `horas_no_lectivas_docente.perfeccionamiento_martes`.
+3. En la pantalla de presupuesto, si `horas_no_lectivas_docente.perfeccionamiento_martes` tiene un número guardado, usarlo y respetarlo, incluso `0.00`.
+4. Si el usuario edita manualmente, guardar exactamente lo que ingresó en `horas_no_lectivas_docente.perfeccionamiento_martes`, incluso `0.00`.
+5. Si el usuario edita manualmente y escribe el mismo valor institucional, también se debe guardar; no se debe descartar como "sin cambios".

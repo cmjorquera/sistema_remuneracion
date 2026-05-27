@@ -1,0 +1,135 @@
+ .historico-shell {
+            background: linear-gradient(180deg, rgba(255,255,255,.98), rgba(246,249,252,.96));
+            border: 1px solid rgba(0, 78, 140, 0.08);
+            border-radius: 22px;
+            padding: 1.4rem;
+            box-shadow: 0 14px 40px rgba(15, 55, 90, 0.08);
+        }
+        .header-historico {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, #004E8C, #006FAD);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            margin-bottom: 15px;
+        }
+        .header-historico-left { display: flex; align-items: center; gap: 12px; }
+        .header-texto h4 { margin: 0; font-weight: 600; }
+        .header-texto small { display: block; opacity: 0.85; }
+        .header-historico-right {
+            font-size: 28px; opacity: 0.8;
+            display: flex; flex-direction: column;
+            align-items: flex-end; line-height: 1.2; text-align: right;
+        }
+        .icono-header { transition: transform 0.3s ease; }
+        .icono-header:hover { transform: scale(1.1); }
+        .historico-loader-box {
+            display: flex; flex-direction: column; align-items: center;
+            gap: .7rem; min-width: 280px; padding: 1.75rem 2rem;
+            border-radius: 24px;
+            background: linear-gradient(180deg, rgba(255,255,255,.96), rgba(234,243,251,.92));
+            border: 1px solid rgba(0, 78, 140, 0.12);
+            box-shadow: 0 18px 46px rgba(0, 78, 140, 0.18);
+        }
+        .historico-loader-box .seduc-logo-3d-block { padding: 0 0 .2rem; }
+        .historico-loader-box .seduc-logo-3d-image {
+            width: 110px;
+            filter: drop-shadow(0 10px 18px rgba(0, 78, 140, 0.18));
+        }
+        #pantalla-cargando {
+            background: radial-gradient(circle at top, rgba(0,111,173,.14), transparent 42%),
+                        linear-gradient(180deg, #f5fbff 0%, #e6f0f8 100%);
+        }
+        #pantalla-cargando .tabla-loader {
+            width: 50px; height: 50px; border-width: 5px;
+            border-color: rgba(0,78,140,.16);
+            border-top-color: #004E8C; border-right-color: #00A3D7;
+            box-shadow: 0 0 0 6px rgba(255,255,255,.45);
+        }
+        #pantalla-cargando .tabla-loader-text {
+            color: #004E8C; font-size: 1rem; font-weight: 700; letter-spacing: .01em;
+        }
+        .hist-filter-card, .hist-panel {
+            background: #fff;
+            border-radius: 16px;
+            border: 1px solid rgba(0,78,140,.08);
+            box-shadow: 0 10px 30px rgba(15,55,90,.05);
+        }
+        .hist-filter-card { padding: 1rem; margin-bottom: 1rem; }
+        .hist-panel { padding: 1rem; margin-bottom: 1rem; }
+        .hist-filter-title, .hist-section-title {
+            display: flex; align-items: center; gap: .55rem;
+            color: #004e8c; font-weight: 700; margin-bottom: .9rem;
+        }
+        .hist-card {
+            position: relative; border-radius: 16px; padding: 1rem;
+            min-height: 120px; color: #16324a; overflow: hidden;
+            border: 1px solid transparent;
+        }
+        .hist-card-meta {
+            font-size: .76rem; font-weight: 600; letter-spacing: .02em;
+            color: rgba(22,50,74,.72); min-height: 18px;
+        }
+        .hist-card-icon {
+            width: 42px; height: 42px; border-radius: 12px;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 1.1rem; margin-bottom: .8rem; background: rgba(255,255,255,.7);
+        }
+        .hist-card-label {
+            font-size: .84rem; text-transform: uppercase;
+            letter-spacing: .04em; opacity: .78;
+        }
+        .hist-card-value { font-size: 1.45rem; font-weight: 700; line-height: 1.2; margin-top: .3rem; }
+        .hist-trend {
+            display: inline-flex; align-items: center; gap: .25rem;
+            border-radius: 999px; padding: .18rem .5rem;
+            font-size: .72rem; font-weight: 700; white-space: nowrap;
+        }
+        .hist-trend-up   { background: rgba(25,135,84,.12); color: #157347; }
+        .hist-trend-down { background: rgba(220,53,69,.10);  color: #b02a37; }
+        .hist-trend-neutral { background: rgba(108,117,125,.12); color: #5c6670; }
+        .hist-card-primary  { background: linear-gradient(135deg,#dfefff,#f5faff); border-color:#bfd7ef; }
+        .hist-card-lectivas { background: linear-gradient(135deg,#dceeff,#f3f9ff); border-color:#c7def4; }
+        .hist-card-hnl      { background: linear-gradient(135deg,#fff0d8,#fff8ee); border-color:#f2d3a2; }
+        .hist-card-htp      { background: linear-gradient(135deg,#e3f4df,#f5fbf3); border-color:#c7dfbf; }
+        .hist-card-ond      { background: linear-gradient(135deg,#eceef1,#fafbfc); border-color:#d7dde4; }
+        .hist-action-bar .btn { min-width: 170px; }
+        .hist-chart-box { min-height: 340px; }
+        .hist-chart-box canvas { max-height: 300px; }
+        .hist-chart-head {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: .75rem; margin-bottom: .75rem;
+        }
+        .hist-chart-head h6 { margin: 0; }
+        .hist-inline-note {
+            background: #f7fbff; border: 1px dashed rgba(0,78,140,.18);
+            color: #395b78; border-radius: 14px; padding: .85rem 1rem;
+            margin-bottom: 1rem; font-size: .93rem;
+        }
+        .nav-pills .nav-link.hist-tab {
+            border-radius: 999px; color: #486578;
+            border: 1px solid rgba(0,78,140,.08);
+            background: #fff; font-weight: 600;
+        }
+        .nav-pills .nav-link.hist-tab.active {
+            background: #004e8c; color: #fff; border-color: #004e8c;
+        }
+        .hist-empty { text-align: center; color: #6c7e8d; padding: 2rem 1rem; }
+        .hist-empty i { display: block; color: #004e8c; font-size: 2rem; margin-bottom: .45rem; }
+        .hist-empty p { margin: 0; }
+        .dataTables_wrapper .dt-buttons { margin-bottom: .5rem; }
+        .hist-tab-info {
+            background: #f0f7ff; border: 1px solid rgba(0,78,140,.12);
+            border-radius: 12px; padding: .75rem 1rem; margin-bottom: 1rem;
+            font-size: .9rem; color: #2a5580;
+        }
+        @media (max-width: 991px) {
+            .historico-shell { padding: 1rem; }
+            .header-historico { padding: 1rem; }
+            .header-historico, .header-historico-left { flex-direction: column; align-items: flex-start; }
+            .header-historico-right { width: 100%; align-items: flex-start; text-align: left; }
+            .hist-action-bar .btn { width: 100%; }
+        }

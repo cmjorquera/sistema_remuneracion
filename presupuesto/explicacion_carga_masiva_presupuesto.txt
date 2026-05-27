@@ -1,0 +1,376 @@
+CARGA MASIVA PRESUPUESTO
+========================
+
+Objetivo
+--------
+Cuando un colegio sube su Excel en `presupuesto/subir_datos.php`, el sistema debe:
+
+1. Leer cada fila del Excel.
+2. Tomar el RUT de la columna principal.
+3. Buscar ese RUT en la tabla `funcionario`.
+4. Si existe, rescatar su `id_funcionario`.
+5. Asociarlo al `id_colegio` activo de la carga. (`SESSION[id_colegio]`)
+6. Preparar la información del Excel para distribuirla en las tablas del presupuesto:
+   - `clasificacion_docente`
+   - `horas_lectivas_docente`
+   - `horas_no_lectivas_docente`
+   - `horas_tecnico_pedagogicas_docente`
+   - `horas_no_docentes_docente`
+
+7. Recalcular automáticamente:
+   - `resumen_distribucion_docente`
+   utilizando los totales obtenidos desde las tablas anteriores.
+
+8. Si no existe el funcionario:
+   - dejarlo pendiente para creación manual antes de cargar sus horas.
+
+Importante:
+-----------
+Un funcionario puede existir en la tabla `funcionario`, pero no estar asociado al colegio activo.
+
+Por eso el sistema debe:
+
+1. Buscar primero el RUT en `funcionario`.
+2. Si existe:
+   - revisar si está asociado al colegio activo en `funcionario_colegio`.
+3. Si no está asociado:
+   - asociarlo automáticamente al colegio activo.
+4. Luego preparar la carga de horas.
+
+Si el RUT no existe en `funcionario`:
+- queda pendiente para creación manual antes de cargar horas.
+
+
+Relación principal
+------------------
+Tabla base de identidad:
+
+- `funcionario`
+  - Campo clave: `id_funcionario`
+  - Campo de búsqueda: `run`
+
+Tabla de relación con colegio:
+
+- `funcionario_colegio`
+  - `id_funcionario`
+  - `id_colegio`
+
+Tablas principales del presupuesto
+----------------------------------
+- `clasificacion_docente`
+- `horas_lectivas_docente`
+- `horas_no_lectivas_docente`
+- `horas_tecnico_pedagogicas_docente`
+- `horas_no_docentes_docente`
+
+Tabla resumen:
+--------------
+- `resumen_distribucion_docente`
+
+Las tablas operativas trabajan con:
+
+- `id_funcionario`
+- `id_colegio`
+- `ano`
+
+Importante:
+-----------
+Las tablas operativas NO trabajan con `mes`.
+
+El concepto de `mes` solo se utiliza en:
+
+- `historico_datos_funcionarios`
+
+porque esa tabla guarda una fotografía mensual de los datos históricos.
+
+
+Lógica principal del módulo
+---------------------------
+Para cada fila del Excel:
+
+1. Se normaliza el RUT.
+2. Se busca el funcionario en `funcionario`.
+3. Si no existe:
+   - queda con estado `No encontrado`
+   - se muestra botón `Agregar`
+   - primero debe crearse el funcionario con información básica
+   - solo después puede cargarse su distribución de horas
+
+4. Si existe:
+   - se rescata su `id_funcionario`
+   - se asocia al `id_colegio` activo
+   - se preparan todas las secciones de la carga para ese funcionario
+
+
+Importante sobre los cálculos
+-----------------------------
+El Excel NO es la fuente oficial de los cálculos automáticos.
+
+Existen campos que:
+- pueden venir vacíos desde el Excel
+- o pueden venir con fórmulas no confiables
+
+Por eso el sistema debe recalcular automáticamente ciertos valores.
+
+Ejemplos:
+---------
+- `hl_form_asamblea`
+- `hl_total`
+- `planificacion`
+- `jefatura_curso`
+- `tutoria`
+- `perfeccionamiento_martes`
+- `total horas no lectivas`
+- `total horas tecnico pedagogicas`
+- `total horas no docentes`
+- `total horas distribuidas`
+- `diferencia_con_ht`
+
+La fuente real de esos cálculos es la lógica del sistema y sus tablas parametrizadas.
+
+
+Resumen de distribución docente
+-------------------------------
+La tabla:
+
+- `resumen_distribucion_docente`
+
+NO se carga directamente desde el Excel.
+
+Su función es consolidar automáticamente los totales provenientes desde:
+
+- `clasificacion_docente`
+- `horas_lectivas_docente`
+- `horas_no_lectivas_docente`
+- `horas_tecnico_pedagogicas_docente`
+- `horas_no_docentes_docente`
+
+Ejemplo:
+---------
+`total_horas_distribuidas` se obtiene desde:
+
+- `horas_lectivas_docente.hl_total`
++
+- `horas_no_lectivas_docente.total`
++
+- `horas_tecnico_pedagogicas_docente.total`
++
+- `horas_no_docentes_docente.total_horas_no_docentes`
+
+Luego:
+
+`diferencia_con_ht` se calcula como:
+
+- `clasificacion_docente.horas_total`
+menos
+- `total_horas_distribuidas`
+
+Objetivo principal:
+-------------------
+La diferencia ideal debe ser:
+
+- `0`
+
+No deberían existir diferencias:
+- negativas
+- positivas
+
+porque las horas distribuidas deben coincidir con las horas contrato.
+
+
+Regla principal de visibilidad
+------------------------------
+La tabla consolidada usa como base principal la existencia en `clasificacion_docente`.
+
+Casos:
+
+1. Si el funcionario no existe en `clasificacion_docente` para el colegio activo:
+   - aparece en el listado con estado `Encontrado`
+   - se muestra el botón `Cargar datos`
+   - significa que el funcionario existe en BD, pero aún no tiene su distribución base cargada
+
+2. Si el funcionario sí existe en `clasificacion_docente`
+   y además tiene completas las tablas complementarias:
+   - no se muestra en el listado principal
+   - se considera que ya tiene sus datos cargados
+
+3. Si el funcionario sí existe en `clasificacion_docente`,
+   pero le falta al menos una tabla complementaria:
+   - sí se muestra en el listado
+   - aparece con estado `Existe con datos`
+   - se muestra el botón `Completar`
+   - ese botón lleva a `presupuesto/presupuesto.php`
+
+
+Tablas complementarias revisadas
+--------------------------------
+Cuando un funcionario ya existe en `clasificacion_docente`,
+el sistema revisa si también existe en:
+
+- `horas_lectivas_docente`
+- `horas_no_lectivas_docente`
+- `horas_tecnico_pedagogicas_docente`
+- `horas_no_docentes_docente`
+
+Si falta al menos una de esas tablas,
+el funcionario queda marcado como incompleto.
+
+
+Estados visibles en la tabla
+----------------------------
+1. `No encontrado`
+   - El funcionario no existe en la base de datos.
+   - El primer paso es agregar al funcionario con su información básica.
+
+2. `Encontrado`
+   - El funcionario existe en la base de datos.
+   - No tiene aún registro en `clasificacion_docente`.
+   - Puede cargarse individualmente con `Cargar datos`
+     o de forma masiva.
+
+3. `Existe con datos`
+   - El funcionario ya existe en `clasificacion_docente`.
+   - Tiene información faltante en una o más tablas complementarias.
+   - Debe completarse desde `presupuesto/presupuesto.php`.
+
+
+Botones y acciones
+------------------
+- `Agregar`
+  - Crea al funcionario cuando el RUT no existe en BD.
+
+- `Agregar todos`
+  - Permite resolver en bloque los funcionarios no encontrados.
+
+- `Cargar datos`
+  - Inserta la carga inicial del funcionario
+    cuando aún no existe en `clasificacion_docente`.
+
+- `Cargar todos`
+  - Ejecuta la carga masiva para los funcionarios seleccionados
+    que aún no tienen carga base.
+
+- `Completar`
+  - Redirige a `presupuesto/presupuesto.php`
+    cuando el funcionario existe,
+    pero con información incompleta.
+
+- `Comparar`
+  - Permite revisar diferencias entre Excel y BD
+    antes de guardar cambios.
+
+
+Objetivo del botón Comparar
+---------------------------
+El botón `Comparar` debe mostrar:
+
+- valor que viene desde el Excel
+- valor que ya existe en la base
+- si ambos valores son iguales o distintos
+
+Esto sirve para:
+- revisar diferencias
+- evitar sobreescrituras sin control
+- validar cambios antes de guardar
+
+
+Campos comparados por tabla
+---------------------------
+1. `clasificacion_docente`
+   - asignatura_1
+   - asignatura_2
+   - asignatura_3
+   - electivo_depto
+   - prof_jefe
+   - jefe_departamento
+   - coordinador
+   - id_tipo_coordinador
+   - id_nivel_educativo
+   - horas_total
+
+2. `horas_lectivas_docente`
+   - hl_asig1
+   - hl_asig2
+   - hl_asig3
+   - hl_electiva
+   - hl_acomp_coach
+   - hl_form_asamblea
+   - turno_lectura
+   - hl_total
+
+3. `horas_no_lectivas_docente`
+   - planificacion
+   - jefatura_curso
+   - tutoria
+   - perfeccionamiento_martes
+   - academia_contrato
+   - extra_programaticas
+   - laboratorio
+   - encargado_epc
+   - turno_almuerzo
+   - turno_patio
+   - turno_entrada_salida
+   - otras_horas
+   - descripcion_otras
+   - total
+
+4. `horas_tecnico_pedagogicas_docente`
+   - coordinacion
+   - jefe_departamento
+   - encargado_utp
+   - otras_horas
+   - descripcion_otras
+   - total
+
+5. `horas_no_docentes_docente`
+   - horas
+   - descripcion
+   - total_horas_no_docentes
+
+6. `resumen_distribucion_docente`
+   - horas_contrato
+   - horas_lectivas_total
+   - horas_no_docentes_total
+   - horas_tecnico_pedagogicas_total
+   - total_horas_distribuidas
+   - diferencia_con_ht
+   - jornada_cronologica
+
+
+Resumen operativo
+-----------------
+El flujo completo queda así:
+
+1. Colegio sube Excel.
+2. Sistema procesa filas y normaliza RUT.
+3. Busca funcionario por RUT.
+4. Si no existe:
+   - queda `No encontrado`
+   - debe crearse primero.
+
+5. Si existe:
+   - rescata `id_funcionario`
+   - rescata `id_colegio`
+
+6. Revisa si existe en `clasificacion_docente`.
+
+7. Si no existe en `clasificacion_docente`:
+   - queda `Encontrado`
+   - puede cargarse con `Cargar datos`
+
+8. Si existe en `clasificacion_docente`:
+   - revisa tablas complementarias.
+
+9. Si todo está completo:
+   - no se muestra en el listado principal.
+
+10. Si faltan tablas complementarias:
+   - queda `Existe con datos`
+   - debe completarse desde `presupuesto/presupuesto.php`.
+
+11. Finalmente:
+   - el sistema recalcula automáticamente:
+     - totales
+     - horas distribuidas
+     - diferencia con HT
+     - resumen consolidado.

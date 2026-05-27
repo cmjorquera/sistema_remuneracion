@@ -1,0 +1,168 @@
+MÓDULO HISTÓRICO DE HORAS DOCENTES
+
+1. Objetivo del módulo
+El archivo `presupuesto/historico.php` permite consultar el histórico mensual de horas docentes y cambios contractuales usando las tablas históricas del sistema. El módulo trabaja con filtros, resumen rápido, gráficos, pestañas por vista y acciones de exportación/envío.
+
+2. Tablas involucradas
+Tablas históricas principales:
+- `historico_datos_funcionarios`
+- `historico_contratos_funcionarios`
+
+Tablas de apoyo para nombres, permisos y catálogos:
+- `funcionario`
+- `sexo`
+- `colegio`
+- `departamentos`
+- `ccosto`
+
+Tablas operativas relacionadas con el modelo docente actual:
+- `funcionario_colegio`
+- `funcionario_contrato`
+- `clasificacion_docente`
+- `horas_lectivas_docente`
+- `horas_no_lectivas_docente`
+- `horas_tecnico_pedagogicas_docente`
+- `horas_no_docentes_docente`
+- `turnos_lectura_en_horas_lectivas`
+- `funcionario_anexo`
+
+3. Relación entre tablas operativas e históricas
+`historico_datos_funcionarios` guarda una fotografía mensual de distribución horaria por funcionario, colegio, centro de costo y clasificación docente.
+`historico_contratos_funcionarios` guarda la fotografía mensual contractual y salarial.
+
+El módulo consulta principalmente las tablas históricas. Las tablas operativas sirven como referencia funcional del módulo de horas docentes, pero no son la fuente principal para el reporte histórico.
+
+4. Lógica de permisos por `id_colegio`
+- Si `$_SESSION['id_colegio'] == 15`, el usuario se considera superadmin.
+- El superadmin puede ver todos los colegios o filtrar uno específico.
+- Si `$_SESSION['id_colegio'] != 15`, el usuario queda restringido al colegio de su sesión.
+- En usuarios no superadmin el select de colegio no se muestra en pantalla y el filtro se fuerza internamente con el colegio de sesión.
+
+5. Funcionamiento de filtros
+Filtros disponibles:
+- Año
+- Mes
+- Colegio
+- Funcionario
+- Departamento (`cd_asignatura_1`)
+- Centro de costo (`id_ccosto`)
+
+Comportamiento general:
+- El año por defecto es el actual.
+- El centro de costo por defecto es `2811`.
+- Cada cambio de filtro recarga tarjetas, gráficos, tablas y selects dependientes por AJAX.
+- El select de funcionario se recalcula según los filtros activos.
+
+6. Lógica del select de mes
+El select de mes no muestra meses futuros ni meses no cerrados.
+
+Reglas:
+- Si el año consultado es el actual, se muestran solo los meses hasta el mes anterior al actual.
+- Si el año consultado es menor al actual, se puede mostrar hasta diciembre.
+- Si existen meses históricos cargados para el filtro actual, se prioriza mostrar solo esos meses válidos.
+- Siempre se mantiene la opción `Todos`.
+
+Esto evita consultar meses todavía abiertos cuando se trabaja con el histórico como foto mensual cerrada.
+
+7. Lógica del select de centro de costo
+El filtro sigue enviando `id_ccosto` como valor interno, pero el texto visible ahora usa el nombre del centro de costo desde la tabla `ccosto`.
+
+Formato visual:
+- `2811 - Docente`
+- o `id_ccosto - nom_ccosto`
+
+Si no existe nombre cargado, se usa un texto genérico para no romper el filtro.
+
+8. Tarjetas del resumen rápido
+El bloque de resumen rápido fue ajustado para priorizar el valor total y dejar el promedio como dato secundario.
+
+Tarjeta 1: FUNCIONARIOS
+- Valor principal: cantidad de funcionarios únicos según filtros.
+- Texto secundario: cantidad de hombres y mujeres.
+- Los sexos se obtienen desde `funcionario.id_sexo` y su catálogo `sexo`.
+
+Tarjeta 2: HORAS TOTALES
+- Valor principal: suma de `cd_horas_total`.
+- Texto secundario: promedio de `cd_horas_total`.
+
+Tarjeta 3: HORAS LECTIVAS
+- Valor principal: suma de `hld_hl_total`.
+- Texto secundario: promedio de `hld_hl_total`.
+
+Tarjeta 4: HORAS NO LECTIVAS
+- Valor principal: suma de `hnld_total`.
+- Texto secundario: promedio de `hnld_total`.
+
+Tarjeta 5: HORAS TÉCNICO PEDAGÓGICAS
+- Valor principal: suma de `htpd_total`.
+- Texto secundario: promedio de `htpd_total`.
+
+Tarjeta 6: HORAS NO DOCENTES
+- Valor principal: suma de `hndd_total_horas_no_docentes`.
+- Texto secundario: promedio de `hndd_total_horas_no_docentes`.
+
+Indicador de tendencia:
+- Cada tarjeta de horas compara el valor principal con el promedio del grupo filtrado.
+- Si el valor está sobre el promedio, se muestra indicador verde hacia arriba.
+- Si está bajo el promedio, se muestra indicador rojo hacia abajo.
+- Si la diferencia es mínima, se muestra indicador neutro.
+
+9. Funcionamiento de cada pestaña
+Pestaña Por Funcionario:
+- Muestra el histórico mensual por funcionario.
+- Calcula total distribuido sumando lectivas, no lectivas, técnico pedagógicas y no docentes.
+- Incluye badge de estado según diferencia entre horas distribuidas y `cd_horas_total`.
+
+Pestaña Por Departamento:
+- Usa `cd_asignatura_1` como referencia de departamento.
+- Permite revisar comportamiento histórico por funcionario y departamento.
+
+Pestaña Por Colegio:
+- Agrupa por colegio, año y mes.
+- Muestra cantidad de funcionarios y sumas de horas por categoría.
+
+Pestaña Contratos / Sueldos:
+- Usa `historico_contratos_funcionarios`.
+- Detecta cambios de sueldo, cargo o centro de costo respecto del período anterior del mismo funcionario/colegio.
+
+10. Gráficos
+Gráficos activos:
+- Barras por mes para horas lectivas, no lectivas, técnico pedagógicas y no docentes.
+- Ranking de top departamentos.
+
+No se muestra el gráfico de evolución de sueldos en la vista actual.
+
+11. Exportación PDF / Excel
+Endpoints:
+- `presupuesto/ajax/historico_export_pdf.php`
+- `presupuesto/ajax/historico_export_excel.php`
+
+Ambos respetan:
+- filtros activos
+- pestaña activa
+- permisos por colegio según sesión
+
+12. Envío de correo con PDF
+Endpoint:
+- `presupuesto/ajax/historico_send_mail.php`
+
+Flujo:
+- el usuario abre el modal
+- ingresa correo, asunto y mensaje opcional
+- el sistema genera el PDF de la pestaña activa
+- adjunta el PDF y lo envía usando PHPMailer
+
+13. Archivos involucrados
+- `presupuesto/historico.php`
+- `presupuesto/class/HistoricoHorasDocentes.php`
+- `presupuesto/ajax/historico_data.php`
+- `presupuesto/ajax/historico_export_pdf.php`
+- `presupuesto/ajax/historico_export_excel.php`
+- `presupuesto/ajax/historico_send_mail.php`
+- `presupuesto/explicacion_historico.txt`
+
+14. Recomendaciones futuras
+- Permitir comparación entre años o entre cortes mensuales.
+- Agregar filtros dependientes para mes según centro de costo si el negocio lo requiere.
+- Mostrar nombres de cargo y tipo de contrato en la pestaña contractual en vez de solo IDs.
+- Incorporar agregados mensuales o cache si el histórico crece en volumen.

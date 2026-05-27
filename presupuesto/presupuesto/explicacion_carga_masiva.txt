@@ -1,0 +1,224 @@
+CARGA MASIVA PRESUPUESTO
+========================
+
+Objetivo
+--------
+Cuando un colegio sube su Excel en `presupuesto/subir_datos.php`, el sistema debe:
+
+1. Leer cada fila del Excel.
+2. Tomar el RUT de la columna principal.
+3. Buscar ese RUT en la tabla `funcionario`.
+4. Si existe, rescatar su `id_funcionario`.
+5. Asociarlo al `id_colegio` activo de la carga.
+6. Preparar la informacion del Excel para distribuirla en las tablas del presupuesto.
+7. Si no existe el funcionario, dejarlo pendiente para creacion manual antes de cargar sus horas.
+
+
+Relación principal
+------------------
+Tabla base de identidad:
+
+- `funcionario`
+  - Campo clave: `id_funcionario`
+  - Campo de búsqueda: `run`
+
+Tabla de relación con colegio:
+
+- `funcionario_colegio`
+  - `id_funcionario`
+  - `id_colegio`
+
+Tablas usadas por la carga:
+
+- `clasificacion_docente`
+- `horas_lectivas_docente`
+- `horas_no_lectivas_docente`
+- `horas_tecnico_pedagogicas_docente`
+- `horas_no_docentes_docente`
+- `resumen_distribucion_docente`
+
+Estas tablas trabajan con:
+
+- `id_funcionario`
+- `id_colegio`
+- `ano`
+
+
+Lógica actual del módulo
+------------------------
+Para cada fila del Excel:
+
+1. Se normaliza el RUT.
+2. Se busca el funcionario en `funcionario`.
+3. Si no existe:
+   - queda con estado `No encontrado`
+   - se muestra boton `Agregar`
+   - primero debe crearse el funcionario con informacion basica
+   - solo despues puede cargarse su distribucion de horas
+4. Si existe:
+   - se rescata su `id_funcionario`
+   - se asocia al `id_colegio` activo
+   - se preparan todas las secciones de la carga para ese funcionario
+
+
+Regla principal de visibilidad
+------------------------------
+La tabla consolidada usa como base principal la existencia en `clasificacion_docente`.
+
+Casos:
+
+1. Si el funcionario no existe en `clasificacion_docente` para el colegio activo:
+   - aparece en el listado con estado `Encontrado`
+   - se muestra el boton `Cargar datos`
+   - significa que el funcionario existe en BD, pero aun no tiene su distribucion base cargada
+
+2. Si el funcionario si existe en `clasificacion_docente` y ademas tiene completas las tablas complementarias:
+   - no se muestra en el listado principal
+   - se considera que ya tiene sus datos cargados
+
+3. Si el funcionario si existe en `clasificacion_docente`, pero le falta al menos una tabla complementaria:
+   - si se muestra en el listado
+   - aparece con estado `Existe con datos`
+   - se muestra el boton `Completar`
+   - ese boton lleva a `presupuesto/presupuesto.php`
+
+
+Tablas complementarias revisadas
+--------------------------------
+Cuando un funcionario ya existe en `clasificacion_docente`, el sistema revisa si tambien existe en:
+
+- `horas_lectivas_docente`
+- `horas_no_lectivas_docente`
+- `horas_tecnico_pedagogicas_docente`
+- `horas_no_docentes_docente`
+
+Si falta al menos una de esas tablas, el funcionario queda marcado como incompleto.
+
+
+Estados visibles en la tabla
+----------------------------
+1. `No encontrado`
+   - El funcionario no existe en la base de datos.
+   - El primer paso es agregar al funcionario con su informacion basica.
+
+2. `Encontrado`
+   - El funcionario existe en la base de datos.
+   - No tiene aun registro en `clasificacion_docente`.
+   - Puede cargarse individualmente con `Cargar datos` o de forma masiva.
+
+3. `Existe con datos`
+   - El funcionario ya existe en `clasificacion_docente`.
+   - Tiene informacion faltante en una o mas tablas complementarias.
+   - Debe completarse desde `presupuesto/presupuesto.php`.
+
+
+Botones y acciones
+------------------
+- `Agregar`
+  - Crea al funcionario cuando el RUT no existe en BD.
+
+- `Agregar todos`
+  - Permite resolver en bloque los funcionarios no encontrados.
+
+- `Cargar datos`
+  - Inserta la carga inicial del funcionario cuando aun no existe en `clasificacion_docente`.
+
+- `Cargar todos`
+  - Ejecuta la carga masiva para los funcionarios seleccionados que aun no tienen carga base.
+
+- `Completar`
+  - Redirige a `presupuesto/presupuesto.php` cuando el funcionario existe, pero con informacion incompleta.
+
+- `Comparar`
+  - Se usa cuando existe registro previo en una tabla y se necesita revisar diferencias entre Excel y BD.
+
+
+Objetivo del botón Comparar
+---------------------------
+El boton `Comparar` debe mostrar:
+
+- valor que viene desde el Excel
+- valor que ya existe en la base
+- si ambos valores son iguales o distintos
+
+Esto sirve para revisar diferencias antes de guardar y evitar sobreescrituras sin control.
+
+
+Campos comparados por tabla
+---------------------------
+1. `clasificacion_docente`
+   - asignatura_1
+   - asignatura_2
+   - asignatura_3
+   - electivo_depto
+   - prof_jefe
+   - jefe_departamento
+   - coordinador
+   - id_tipo_coordinador
+   - id_nivel_educativo
+   - horas_total
+
+2. `horas_lectivas_docente`
+   - hl_asig1
+   - hl_asig2
+   - hl_asig3
+   - hl_electiva
+   - hl_acomp_coach
+   - hl_form_asamblea
+   - turno_lectura
+   - hl_total
+
+3. `horas_no_lectivas_docente`
+   - planificacion
+   - jefatura_curso
+   - tutoria
+   - perfeccionamiento_martes
+   - academia_contrato
+   - extra_programaticas
+   - laboratorio
+   - encargado_epc
+   - turno_lectura
+   - turno_almuerzo
+   - turno_patio
+   - turno_entrada_salida
+   - otras_horas
+   - descripcion_otras
+   - total
+
+4. `horas_tecnico_pedagogicas_docente`
+   - coordinacion
+   - jefe_departamento
+   - encargado_utp
+   - otras_horas
+   - descripcion_otras
+   - total
+
+5. `horas_no_docentes_docente`
+   - horas
+   - descripcion
+   - total_horas_no_docentes
+
+6. `resumen_distribucion_docente`
+   - horas_contrato
+   - horas_lectivas_total
+   - horas_no_docentes_total
+   - horas_tecnico_pedagogicas_total
+   - total_horas_distribuidas
+   - diferencia_con_ht
+   - jornada_cronologica
+
+
+Resumen operativo
+-----------------
+El flujo completo queda asi:
+
+1. Colegio sube Excel.
+2. Sistema procesa filas y normaliza RUT.
+3. Busca funcionario por RUT.
+4. Si no existe, queda `No encontrado` y debe crearse primero.
+5. Si existe, rescata `id_funcionario` y `id_colegio`.
+6. Revisa si existe en `clasificacion_docente`.
+7. Si no existe en `clasificacion_docente`, queda `Encontrado` y puede cargarse con `Cargar datos`.
+8. Si existe en `clasificacion_docente`, revisa tablas complementarias.
+9. Si todo esta completo, no se muestra en el listado principal.
+10. Si faltan tablas complementarias, queda `Existe con datos` y debe completarse en `presupuesto/presupuesto.php`.

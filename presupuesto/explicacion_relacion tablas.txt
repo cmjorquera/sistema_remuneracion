@@ -1,0 +1,273 @@
+# 📊 Modelo de Datos - Sistema de Cálculo de Horas Docentes
+
+## 1. Descripción General
+
+Este sistema está diseñado para gestionar y calcular la distribución de horas de funcionarios (principalmente docentes) en uno o más colegios, considerando diferentes tipos de horas (lectivas, no lectivas, técnico-pedagógicas, etc.) por período anual.
+
+El modelo permite que un funcionario trabaje en múltiples colegios y que tenga registros independientes por cada año.
+
+---
+
+## 2. Entidades Principales
+
+### 🔹 funcionario
+
+Tabla maestra que almacena la información personal del funcionario.
+
+* Clave primaria: `id_funcionario`
+* Un funcionario puede estar en uno o más colegios.
+
+---
+
+### 🔹 colegio
+
+Tabla maestra que almacena la información de los colegios.
+
+* Clave primaria: `id_colegio`
+
+---
+
+### 🔹 funcionario_colegio
+
+Tabla intermedia que representa la relación muchos-a-muchos entre funcionarios y colegios.
+
+* Clave compuesta: `(id_funcionario, id_colegio)`
+* Indica en qué colegios trabaja un funcionario.
+* Campo relevante:
+
+  * `vigente`: indica si el funcionario sigue activo en ese colegio.
+
+---
+
+### 🔹 funcionario_contrato
+
+Tabla que almacena información contractual del funcionario en un colegio.
+
+* Relación con:
+
+  * `funcionario`
+  * `colegio`
+* Contiene datos como sueldo, cargo, tipo de contrato, fechas, etc.
+
+---
+
+## 3. Tablas Operativas (Modelo Anual)
+
+Estas tablas representan la información de horas por funcionario, colegio y año.
+
+⚠️ **Regla clave del sistema:**
+Cada tabla operativa tiene un único registro por combinación:
+
+```
+(id_funcionario, id_colegio, ano)
+```
+
+Esto está reforzado con una restricción UNIQUE en cada tabla.
+
+---
+
+### 🔹 clasificacion_docente
+
+Define la clasificación del docente dentro del colegio.
+
+Campos relevantes:
+
+* `id_funcionario`
+* `id_colegio`
+* `ano`
+* `horas_total`
+* `prof_jefe`
+* `jefe_departamento`
+* `coordinador`
+* `id_tipo_coordinador`
+* `id_nivel_educativo`
+* `asignatura_1`, `asignatura_2`, `asignatura_3`
+* `electivo_depto`
+
+---
+
+### 🔹 horas_lectivas_docente
+
+Contiene el detalle de horas lectivas del docente.
+
+Campos relevantes:
+
+* `id_funcionario`
+* `id_colegio`
+* `ano`
+* `hl_asig1`, `hl_asig2`, `hl_asig3`
+* `hl_electiva`
+* `hl_acomp_coach`
+* `hl_form_asamblea`
+* `turno_lectura`
+* `hl_total`
+
+---
+
+### 🔹 horas_no_lectivas_docente
+
+Contiene el detalle de horas no lectivas del docente.
+
+Campos relevantes:
+
+* `id_funcionario`
+* `id_colegio`
+* `ano`
+* `planificacion`
+* `jefatura_curso`
+* `tutoria`
+* `perfeccionamiento_martes`
+* `academia_contrato`
+* `extra_programaticas`
+* `laboratorio`
+* `encargado_epc`
+* `turno_lectura`
+* `turno_almuerzo`
+* `turno_patio`
+* `turno_entrada_salida`
+* `otras_horas`
+* `descripcion_otras`
+* `total`
+
+---
+
+### 🔹 horas_no_docentes_docente
+
+Registra horas no docentes.
+
+Campos relevantes:
+
+* `id_funcionario`
+* `id_colegio`
+* `ano`
+* `horas`
+* `descripcion`
+* `total_horas_no_docentes`
+
+---
+
+### 🔹 horas_tecnico_pedagogicas_docente
+
+Registra horas técnico-pedagógicas.
+
+Campos relevantes:
+
+* `id_funcionario`
+* `id_colegio`
+* `ano`
+* `coordinacion`
+* `jefe_departamento`
+* `encargado_utp`
+* `otras_horas`
+* `descripcion_otras`
+* `total`
+
+---
+
+### 🔹 resumen_distribucion_docente
+
+Tabla resumen anual con los totales consolidados de la distribución del docente.
+
+Campos relevantes:
+
+* `id_funcionario`
+* `id_colegio`
+* `ano`
+* `horas_contrato`
+* `horas_lectivas_total`
+* `horas_no_docentes_total`
+* `horas_tecnico_pedagogicas_total`
+* `total_horas_distribuidas`
+* `diferencia_con_ht`
+* `jornada_cronologica`
+
+---
+
+## 4. Relaciones del Modelo
+
+Todas las tablas operativas tienen claves foráneas hacia:
+
+* `funcionario(id_funcionario)`
+* `colegio(id_colegio)`
+
+Esto garantiza integridad referencial.
+
+Relaciones principales:
+
+* Un funcionario → muchos registros por año y colegio.
+* Un colegio → muchos funcionarios.
+* Un funcionario en un colegio → múltiples registros anuales.
+* Cada registro anual se distribuye en múltiples tablas especializadas.
+
+---
+
+## 5. Reglas de Negocio Importantes
+
+1. No pueden existir duplicados en tablas operativas para:
+
+   ```
+   (id_funcionario, id_colegio, ano)
+   ```
+
+2. Cada combinación representa un período único de trabajo.
+
+3. Los datos deben mantenerse sincronizados entre tablas operativas.
+
+4. Los cálculos de horas se distribuyen en distintas tablas pero pertenecen al mismo contexto (funcionario + colegio + año).
+
+---
+
+## 6. Consideraciones para Desarrollo (IMPORTANTE PARA IA / CODEX)
+
+* Siempre validar existencia previa antes de insertar.
+
+* Usar preferentemente:
+
+  ```
+  INSERT ... ON DUPLICATE KEY UPDATE
+  ```
+
+* No insertar registros duplicados por período.
+
+* Todas las operaciones deben considerar:
+
+  * `id_funcionario`
+  * `id_colegio`
+  * `ano`
+
+* Las tablas operativas deben tratarse como una unidad lógica (modelo anual consolidado).
+
+---
+
+## 7. Estructura Conceptual
+
+El modelo se organiza en tres niveles:
+
+1. **Maestros**
+
+   * funcionario
+   * colegio
+
+2. **Relación**
+
+   * funcionario_colegio
+   * funcionario_contrato
+
+3. **Operación Anual**
+
+   * clasificacion_docente
+   * horas_lectivas_docente
+   * horas_no_lectivas_docente
+   * horas_tecnico_pedagogicas_docente
+   * horas_no_docentes_docente
+   * resumen_distribucion_docente
+
+   
+
+---
+
+## 8. Objetivo del Modelo
+
+Permitir calcular, controlar y analizar la distribución de horas de cada funcionario en distintos colegios y años, manteniendo integridad, consistencia y trazabilidad de la información.
+
+---

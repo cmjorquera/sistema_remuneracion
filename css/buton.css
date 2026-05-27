@@ -1,0 +1,26 @@
+/* Paleta coherente con tu UI */
+:root{
+  --azul:#30DB55;
+  --azul-osc:#30DB55;
+  --borde:#30DB55;
+  --bg:#0000;
+  --hover:rgba(0,78,140,.08);
+}
+
+.acciones-compacta{
+  display:flex; gap:.5rem; align-items:center;
+  text-align:left;
+}
+
+.icon-btn{
+  display:inline-flex; align-items:center; justify-content:center;
+  width:36px; height:36px; border-radius:10px;
+  border:1px solid var(--borde);
+  background:linear-gradient(180deg,var(--azul),var(--azul-osc));
+  color:#fff; cursor:pointer;
+  box-shadow:0 4px 10px rgba(0,0,0,.12);
+  transition:transform .08s ease, box-shadow .2s ease, filter .2s ease, background .2s ease;
+text-align:center;}
+.icon-btn:hover{ filter:brightness(1.06); transform:translateY(-1px); }
+.icon-btn:active{ transform:translateY(0); box-shadow:0 3px 8px rgba(0,0,0,.12); }
+.icon-btn svg{ pointer-events:none; }

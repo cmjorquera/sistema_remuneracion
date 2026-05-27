@@ -1,0 +1,25 @@
+[17-May-2017 00:28:14 UTC] PHP Fatal error:  Class 'SMTP' not found in /home/siaecl/public_html/paso/email/PHPMailer/class.phpmailer.php on line 1520
+[12-May-2024 12:19:35 UTC] PHP Fatal error:  Class 'PHPMailer' not found in /home/personasseduc/public_html/class/PHPMailer/class.phpmaileroauth.php on line 27
+[12-May-2024 12:19:41 UTC] PHP Warning:  require(vendor/autoload.php): failed to open stream: No such file or directory in /home/personasseduc/public_html/class/PHPMailer/get_oauth_token.php on line 18
+[12-May-2024 12:19:41 UTC] PHP Fatal error:  require(): Failed opening required 'vendor/autoload.php' (include_path='.:/opt/cpanel/ea-php56/root/usr/share/pear') in /home/personasseduc/public_html/class/PHPMailer/get_oauth_token.php on line 18
+[12-May-2024 12:21:33 UTC] PHP Fatal error:  Class 'PHPMailer' not found in /home/personasseduc/public_html/class/PHPMailer/class.phpmaileroauth.php on line 27
+[12-May-2024 12:21:36 UTC] PHP Warning:  require(vendor/autoload.php): failed to open stream: No such file or directory in /home/personasseduc/public_html/class/PHPMailer/get_oauth_token.php on line 18
+[12-May-2024 12:21:36 UTC] PHP Fatal error:  require(): Failed opening required 'vendor/autoload.php' (include_path='.:/opt/cpanel/ea-php56/root/usr/share/pear') in /home/personasseduc/public_html/class/PHPMailer/get_oauth_token.php on line 18
+[12-May-2024 12:21:41 UTC] PHP Fatal error:  Class 'PHPMailer' not found in /home/personasseduc/public_html/class/PHPMailer/class.phpmaileroauth.php on line 27
+[12-May-2024 12:21:41 UTC] PHP Fatal error:  Class 'PHPMailer' not found in /home/personasseduc/public_html/class/PHPMailer/class.phpmaileroauth.php on line 27
+[12-May-2024 12:21:41 UTC] PHP Fatal error:  Class 'PHPMailer' not found in /home/personasseduc/public_html/class/PHPMailer/class.phpmaileroauth.php on line 27
+[12-May-2024 12:21:41 UTC] PHP Fatal error:  Class 'PHPMailer' not found in /home/personasseduc/public_html/class/PHPMailer/class.phpmaileroauth.php on line 27
+[12-May-2024 12:21:41 UTC] PHP Fatal error:  Class 'PHPMailer' not found in /home/personasseduc/public_html/class/PHPMailer/class.phpmaileroauth.php on line 27
+[12-May-2024 12:21:41 UTC] PHP Fatal error:  Class 'PHPMailer' not found in /home/personasseduc/public_html/class/PHPMailer/class.phpmaileroauth.php on line 27
+[12-May-2024 12:21:50 UTC] PHP Warning:  require(vendor/autoload.php): failed to open stream: No such file or directory in /home/personasseduc/public_html/class/PHPMailer/get_oauth_token.php on line 18
+[12-May-2024 12:21:50 UTC] PHP Fatal error:  require(): Failed opening required 'vendor/autoload.php' (include_path='.:/opt/cpanel/ea-php56/root/usr/share/pear') in /home/personasseduc/public_html/class/PHPMailer/get_oauth_token.php on line 18
+[12-May-2024 12:21:50 UTC] PHP Warning:  require(vendor/autoload.php): failed to open stream: No such file or directory in /home/personasseduc/public_html/class/PHPMailer/get_oauth_token.php on line 18
+[12-May-2024 12:21:50 UTC] PHP Fatal error:  require(): Failed opening required 'vendor/autoload.php' (include_path='.:/opt/cpanel/ea-php56/root/usr/share/pear') in /home/personasseduc/public_html/class/PHPMailer/get_oauth_token.php on line 18
+[12-May-2024 12:21:51 UTC] PHP Warning:  require(vendor/autoload.php): failed to open stream: No such file or directory in /home/personasseduc/public_html/class/PHPMailer/get_oauth_token.php on line 18
+[12-May-2024 12:21:51 UTC] PHP Fatal error:  require(): Failed opening required 'vendor/autoload.php' (include_path='.:/opt/cpanel/ea-php56/root/usr/share/pear') in /home/personasseduc/public_html/class/PHPMailer/get_oauth_token.php on line 18
+[12-May-2024 12:21:51 UTC] PHP Warning:  require(vendor/autoload.php): failed to open stream: No such file or directory in /home/personasseduc/public_html/class/PHPMailer/get_oauth_token.php on line 18
+[12-May-2024 12:21:51 UTC] PHP Fatal error:  require(): Failed opening required 'vendor/autoload.php' (include_path='.:/opt/cpanel/ea-php56/root/usr/share/pear') in /home/personasseduc/public_html/class/PHPMailer/get_oauth_token.php on line 18
+[12-May-2024 12:21:51 UTC] PHP Warning:  require(vendor/autoload.php): failed to open stream: No such file or directory in /home/personasseduc/public_html/class/PHPMailer/get_oauth_token.php on line 18
+[12-May-2024 12:21:51 UTC] PHP Fatal error:  require(): Failed opening required 'vendor/autoload.php' (include_path='.:/opt/cpanel/ea-php56/root/usr/share/pear') in /home/personasseduc/public_html/class/PHPMailer/get_oauth_token.php on line 18
+[12-May-2024 12:21:51 UTC] PHP Warning:  require(vendor/autoload.php): failed to open stream: No such file or directory in /home/personasseduc/public_html/class/PHPMailer/get_oauth_token.php on line 18
+[12-May-2024 12:21:51 UTC] PHP Fatal error:  require(): Failed opening required 'vendor/autoload.php' (include_path='.:/opt/cpanel/ea-php56/root/usr/share/pear') in /home/personasseduc/public_html/class/PHPMailer/get_oauth_token.php on line 18

@@ -1,0 +1,186 @@
+@charset "utf-8";
+
+/* =====================================================
+   MENU VERTICAL — Admin sidebar (3 niveles)
+   ===================================================== */
+#cssmenu,
+#cssmenu ul,
+#cssmenu ul li,
+#cssmenu ul li a {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	list-style: none;
+	display: block;
+	position: relative;
+	box-sizing: border-box;
+}
+
+#cssmenu {
+	width: 100%;
+	font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+	background: transparent;
+}
+
+/* Ocultar sublistas por defecto */
+#cssmenu ul ul { display: none; }
+
+/* ---- Nivel 1 ---- */
+#cssmenu > ul > li > a {
+	display: flex;
+	align-items: center;
+	padding: 11px 14px;
+	color: #9ab4d0;
+	text-decoration: none;
+	font-size: 12.5px;
+	font-weight: 600;
+	border-bottom: 1px solid rgba(255,255,255,.05);
+	transition: background .2s, color .2s;
+	cursor: pointer;
+	line-height: 1.3;
+	letter-spacing: .01em;
+}
+
+#cssmenu > ul > li > a:hover,
+#cssmenu > ul > li.open > a {
+	background: rgba(255,255,255,.08);
+	color: #ffffff;
+}
+
+#cssmenu > ul > li.active > a {
+	background: rgba(46,120,212,.25);
+	color: #ffffff;
+	border-left: 3px solid var(--accent, #2e78d4);
+}
+
+/* ---- Iconos ---- */
+#cssmenu .menu-ico {
+	font-size: 14px;
+	width: 20px;
+	min-width: 20px;
+	text-align: center;
+	margin-right: 10px;
+	flex-shrink: 0;
+	color: #6a90b8;
+}
+#cssmenu > ul > li > a:hover .menu-ico,
+#cssmenu > ul > li.open > a .menu-ico,
+#cssmenu > ul > li.active > a .menu-ico {
+	color: #7ecbff;
+}
+
+/* ---- Etiqueta ---- */
+#cssmenu .label { flex: 1; display: block; }
+
+/* ---- Flecha ---- */
+#cssmenu .arrow {
+	font-size: 10px;
+	margin-left: auto;
+	color: #4a6a8a;
+	transition: transform .25s ease;
+	flex-shrink: 0;
+}
+#cssmenu > ul > li.open > a .arrow {
+	transform: rotate(90deg);
+	color: #9ab4d0;
+}
+
+/* ---- Nivel 2 ---- */
+#cssmenu ul ul li a {
+	display: flex;
+	align-items: center;
+	padding: 9px 14px 9px 36px;
+	color: #7a98b8;
+	text-decoration: none;
+	font-size: 12px;
+	font-weight: 400;
+	background: rgba(0,0,0,.15);
+	border-bottom: 1px solid rgba(255,255,255,.03);
+	transition: background .2s, color .2s;
+	cursor: pointer;
+	line-height: 1.3;
+}
+#cssmenu ul ul li a:hover,
+#cssmenu ul ul li.open > a {
+	background: rgba(255,255,255,.07);
+	color: #ffffff;
+}
+#cssmenu ul ul li.active > a {
+	background: rgba(46,120,212,.20);
+	color: #ffffff;
+	border-left: 3px solid var(--accent, #2e78d4);
+}
+#cssmenu ul ul li.open > a .arrow {
+	transform: rotate(90deg);
+	color: #ffffff;
+}
+
+/* ---- Nivel 3 ---- */
+#cssmenu ul ul ul li a {
+	padding-left: 52px;
+	font-size: 11.5px;
+	background: rgba(0,0,0,.22);
+}
+#cssmenu ul ul ul li a:hover {
+	background: rgba(255,255,255,.06);
+	color: #ffffff;
+}
+#cssmenu ul ul ul li.active > a {
+	background: rgba(46,120,212,.18);
+	color: #ffffff;
+	border-left: 3px solid var(--accent, #2e78d4);
+}
+
+/* =====================================================
+   MENU HORIZONTAL (standalone — cuando no está en topbar)
+   ===================================================== */
+#menu { width: 100%; margin: 0 auto; }
+
+#menu_h ul {
+	list-style-type: none;
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+	background: #0f2d52;
+	display: flex;
+	align-items: stretch;
+}
+
+#menu_h li {
+	border-right: 1px solid rgba(255,255,255,.10);
+}
+#menu_h li:last-child { border-right: none; }
+
+#menu_h li a {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	color: #b8cfea;
+	padding: 9px 15px;
+	text-decoration: none;
+	font-size: 12.5px;
+	font-weight: 600;
+	transition: background .2s, color .2s;
+	white-space: nowrap;
+	letter-spacing: .01em;
+}
+#menu_h li a:hover {
+	background: rgba(255,255,255,.10);
+	color: #ffffff;
+}
+
+.active_h {
+	background: #22c55e !important;
+	color: #ffffff !important;
+}
+
+#menu_h li.menu_h_final {
+	margin-left: auto;
+	border-left: 1px solid rgba(255,255,255,.13);
+	border-right: none;
+}
+#menu_h li.menu_h_final a { color: #f8c5c5; }
+#menu_h li.menu_h_final a:hover {
+	background: rgba(220,50,50,.18);
+	color: #fff;
+}

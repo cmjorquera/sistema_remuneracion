@@ -1,0 +1,181 @@
+┌──────────────────────────┐            ┌──────────────────────────┐
+│        FUNCIONARIOS       │            │          COLEGIOS         │
+├──────────────────────────┤            ├──────────────────────────┤
+│ PK id_funcionario         │            │ PK id_colegio             │
+│    fallecido              │            │    nom_colegio            │
+│    ffallecimiento         │            │    rza_colegio            │
+│    run                    │            │    nco_colegio            │
+│ FK id_trun                │            │    dir_colegio            │
+│    nombre                 │            │    rbd_colegio            │
+│    ape_paterno            │            │ FK id_dependencia         │
+│    ape_materno            │            │ FK id_comuna              │
+│    fnacimiento            │            │    tel_colegio            │
+│    lugar_nac              │            │    web_colegio            │
+│    nom_pila               │            │    bd                     │
+│    cod1_propio            │            │    orden                  │
+│    cod2_propio            │            │    email_entrevista       │
+│ FK id_nacionalidad        │            │    num_r_educacion        │
+│ FK id_ecivil              │            │    ano_r_educacion        │
+│ FK id_sexo                │            │    ip                     │
+│    foto                   │            │    email_comunicaciones   │
+│    identificador          │            │    sexo                   │
+│                          │            │    multi_cole             │
+│                          │            │    identificador          │
+│                          │            │    rut_colegio            │
+└───────────┬──────────────┘            └───────────┬──────────────┘
+            │ 1                                     │ 1
+            │                                       │
+            │ N                                     │ N
+            ▼                                       ▼
+┌───────────────────────────────────────────────────────────────────┐
+│                        CLASIFICACION_DOCENTE                        │
+├───────────────────────────────────────────────────────────────────┤
+│ PK id                                                            │
+│ FK id_funcionario  ───────────────────────────────────────────────┤
+│ FK id_colegio       ──────────────────────────────────────────────┤
+│    ano                                                           │
+│    horas_total                                                    │
+│    prof_jefe                                                      │
+│    jefe_departamento                                              │
+│    coordinador                                                    │
+│ FK id_tipo_coordinador                                            │
+│ FK id_nivel_educativo                                             │
+│ FK asignatura_1                                                   │
+│ FK asignatura_2                                                   │
+│ FK asignatura_3                                                   │
+│    electivo_depto                                                 │
+│    created_at, updated_at                                         │
+└───────────┬───────────────────────────────┬───────────────────────┘
+a            │                               │
+            │                               │
+            ▼                               ▼
+   ┌──────────────────────┐        ┌──────────────────────────┐
+   │   TIPO_COORDINADOR   │        │     NIVEL_EDUCATIVO      │
+   ├──────────────────────┤        ├──────────────────────────┤
+   │ PK id                │        │ PK id_nivel_educativo    │
+   │    nombre            │        │    nom_nivel_educativo   │
+   │    orden             │        │                          │
+   └──────────────────────┘        └──────────────────────────┘
+
+            ┌──────────────────────┐
+            │      ASIGNATURAS      │
+            ├──────────────────────┤
+            │ PK id_asignatura      │
+            │    nombre             │
+            └──────────────────────┘
+           (asignatura_1/2/3 → ASIGNATURAS.id_asignatura)
+
+
+
+
+
+****************************************************************************
+FUNCIONARIOS (1) ─── (N) HORAS_LECTIVAS_DOCENTE
+COLEGIOS     (1) ─── (N) HORAS_LECTIVAS_DOCENTE
+
+┌──────────────────────────────────────────────┐
+│            HORAS_LECTIVAS_DOCENTE            │
+├──────────────────────────────────────────────┤
+│   PK id                                      │
+│   FK id_funcionario                          │
+│   FK id_colegio                              │
+│    ano                                      │
+│    hl_asig1, hl_asig2, hl_asig3             │
+│    hl_electiva                              |
+│    turno_lectura                            │
+│    hl_acomp_coach                           │
+│    hl_form_asamblea                         │
+│    hl_total                                 │
+│    created_at, updated_at                   │
+└──────────────────────────────────────────────┘
+****************************************************************************
+
+FUNCIONARIOS (1) ─── (N) TURNOS_LECTURA_EN_HORAS_LECTIVAS
+COLEGIOS     (1) ─── (N) TURNOS_LECTURA_EN_HORAS_LECTIVAS
+
+┌──────────────────────────────────────────────┐
+│      TURNOS_LECTURA_EN_HORAS_LECTIVAS       │
+├──────────────────────────────────────────────┤
+│ PK id                                       │
+│ FK id_funcionario                           │
+│ FK id_colegio                               │
+│    ano                                      │
+│    hl_cronologica                           │
+│    htp_cronologica                          │
+│    otras_no_doc_cronologica                 │
+│    hnl_cronologica                          │
+│    hl_ht_pct                                │
+│    hnl_ht_pct                               │
+│    created_at, updated_at                   │
+└──────────────────────────────────────────────┘
+
+Complementa HORAS_LECTIVAS_DOCENTE para persistir horas cronológicas
+y porcentajes derivados del turno de lectura.
+****************************************************************************
+
+
+FUNCIONARIOS (1) ─── (N) HORAS_NO_LECTIVAS_DOCENTE
+COLEGIOS     (1) ─── (N) HORAS_NO_LECTIVAS_DOCENTE
+
+┌──────────────────────────────────────────────┐
+│           HORAS_NO_LECTIVAS_DOCENTE          │
+├──────────────────────────────────────────────┤
+│ PK id                                       │
+│ FK id_funcionario                           │
+│ FK id_colegio                               │
+│    ano                                      │
+│    planificacion                            │
+│    jefatura_curso                           │
+│    tutoria                                  │
+│    perfeccionamiento_martes                 │
+│    academia_contrato                        │
+│    extra_programaticas                      │
+│    laboratorio                              │
+│    encargado_epc                            │
+│    turno_almuerzo                           │
+│    turno_lectura                            │
+│    turno_patio                              │
+│    turno_entrada_salida                     │
+│    otras_horas                              │
+│    descripcion_otras                        │
+│    total                                    │
+│    created_at, updated_at                   │
+└──────────────────────────────────────────────┘
+****************************************************************************
+
+
+
+FUNCIONARIOS (1) ─── (N) HORAS_TECNICO_PEDAGOGICAS_DOCENTE
+COLEGIOS     (1) ─── (N) HORAS_TECNICO_PEDAGOGICAS_DOCENTE
+
+┌──────────────────────────────────────────────┐
+│     HORAS_TECNICO_PEDAGOGICAS_DOCENTE        │
+├──────────────────────────────────────────────┤
+│ PK id                                       │
+│ FK id_funcionario                           │
+│ FK id_colegio                               │
+│    ano                                      │
+│    coordinacion                             │
+│    jefe_departamento                        │
+│    encargado_utp                            │
+│    otras_horas                              │
+│    descripcion_otras                        │
+│    total                                    │
+│    created_at, updated_at                   │
+└──────────────────────────────────────────────┘
+*************************************************
+FUNCIONARIOS (1) ─── (N) HORAS_NO_DOCENTES_DOCENTE
+COLEGIOS     (1) ─── (N) HORAS_NO_DOCENTES_DOCENTE
+
+┌──────────────────────────────────────────────┐
+│           HORAS_NO_DOCENTES_DOCENTE          │
+├──────────────────────────────────────────────┤
+│ PK id                                       │
+│ FK id_funcionario                           │
+│ FK id_colegio                               │
+│    ano                                      │
+│    horas                                    │
+│    descripcion                              │
+│    total_horas_no_docentes                  │
+│    created_at, updated_at                   │
+└──────────────────────────────────────────────┘
