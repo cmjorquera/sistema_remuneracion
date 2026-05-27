@@ -23,30 +23,25 @@ try {
 
         $resContratoSql = "
             SELECT
-                ctr.id,
+                ctr.id_funcionario_ccosto AS id,
+                ctr.id_contrato_origen AS id_contrato,
                 ctr.id_funcionario,
                 ctr.id_colegio,
                 ctr.id_ccosto,
                 ctr.id_cargo
             FROM (
                 SELECT
-                    fc.*,
+                    fcc.*,
                     ROW_NUMBER() OVER (
-                        PARTITION BY fc.id_funcionario, fc.id_colegio
+                        PARTITION BY fcc.id_funcionario, fcc.id_colegio
                         ORDER BY
-                            CASE
-                                WHEN fc.fec_fin_contrato = '0000-00-00' OR fc.fec_fin_contrato >= CURDATE() THEN 0
-                                ELSE 1
-                            END,
-                            CASE
-                                WHEN fc.fec_inicio_contrato = '0000-00-00' THEN '1000-01-01'
-                                ELSE fc.fec_inicio_contrato
-                            END DESC,
-                            fc.id DESC
+                            CASE WHEN fcc.estado_registro = 'activo' THEN 0 ELSE 1 END,
+                            fcc.updated_at DESC,
+                            fcc.id_funcionario_ccosto DESC
                     ) AS rn
-                FROM funcionario_contrato fc
-                WHERE fc.id_funcionario = $idFuncionario
-                  AND fc.id_colegio = $idColegio
+                FROM funcionario_ccosto_ fcc
+                WHERE fcc.id_funcionario = $idFuncionario
+                  AND fcc.id_colegio = $idColegio
             ) ctr
             WHERE ctr.rn = 1
             LIMIT 1
@@ -146,8 +141,8 @@ try {
     $sql = "
         SELECT
             f.id_funcionario,
-            ctr.id AS id_contrato_rel,
-            ctr.id_contrato,
+            ctr.id_funcionario_ccosto AS id_contrato_rel,
+            ctr.id_contrato_origen AS id_contrato,
             ctr.id_colegio,
             ctr.id_ccosto,
             ctr.id_cargo,
@@ -181,29 +176,23 @@ try {
             ON fco.id_funcionario = f.id_funcionario
         INNER JOIN (
             SELECT
-                ctr_sub.id,
+                ctr_sub.id_funcionario_ccosto,
                 ctr_sub.id_funcionario,
                 ctr_sub.id_colegio,
                 ctr_sub.id_ccosto,
                 ctr_sub.id_cargo,
-                ctr_sub.id_contrato
+                ctr_sub.id_contrato_origen
             FROM (
                 SELECT
-                    fc.*,
+                    fcc.*,
                     ROW_NUMBER() OVER (
-                        PARTITION BY fc.id_funcionario, fc.id_colegio
+                        PARTITION BY fcc.id_funcionario, fcc.id_colegio
                         ORDER BY
-                            CASE
-                                WHEN fc.fec_fin_contrato = '0000-00-00' OR fc.fec_fin_contrato >= CURDATE() THEN 0
-                                ELSE 1
-                            END,
-                            CASE
-                                WHEN fc.fec_inicio_contrato = '0000-00-00' THEN '1000-01-01'
-                                ELSE fc.fec_inicio_contrato
-                            END DESC,
-                            fc.id DESC
+                            CASE WHEN fcc.estado_registro = 'activo' THEN 0 ELSE 1 END,
+                            fcc.updated_at DESC,
+                            fcc.id_funcionario_ccosto DESC
                     ) AS rn
-                FROM funcionario_contrato fc
+                FROM funcionario_ccosto_ fcc
             ) ctr_sub
             WHERE ctr_sub.rn = 1
         ) ctr
@@ -243,6 +232,7 @@ try {
             ON fh_estado.id_funcionario = f.id_funcionario
            AND fh_estado.id_colegio = ctr.id_colegio
         WHERE (fco.vigente = 'si' OR fco.vigente IS NULL OR fco.vigente = '')
+          AND ctr.id_ccosto NOT IN (2817, 9900, 9901)
     ";
 
     if ($effectiveColegioId !== null) {

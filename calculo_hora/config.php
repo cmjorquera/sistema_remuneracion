@@ -6,12 +6,6 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 
 require_once __DIR__ . '/../class/mysql.php';
 
-const CALCULO_HORA_DB_HOST = 'localhost';
-const CALCULO_HORA_DB_NAME = 'qaseduc_calculo_horario';
-const CALCULO_HORA_DB_USER = 'qaseduc_sistema_personal';
-const CALCULO_HORA_DB_PASS = 'Ingeniero86#';
-const CALCULO_HORA_DB_CHARSET = 'utf8mb4';
-
 $sessionColegioId = isset($_SESSION['id_colegio']) && (int)$_SESSION['id_colegio'] > 0
     ? (int)$_SESSION['id_colegio']
     : null;
@@ -23,26 +17,39 @@ function calculoHoraDb(): MySQL
 {
     static $db = null;
     if ($db === null) {
+        $db = new MySQL('sistema_personal', '', '');
+    }
+    return $db;
+}
+
+function calculoHoraLegacyDb(): MySQL
+{
+    static $db = null;
+    if ($db === null) {
         $db = new MySQL('calculo_horario', '', '');
     }
     return $db;
 }
 
-function calculoHoraPdo(): PDO
+function calculoHoraFetchAll($resultado): array
 {
-    static $pdo = null;
-    if ($pdo === null) {
-        $dsn = 'mysql:host=' . CALCULO_HORA_DB_HOST
-            . ';dbname=' . CALCULO_HORA_DB_NAME
-            . ';charset=' . CALCULO_HORA_DB_CHARSET;
-
-        $pdo = new PDO($dsn, CALCULO_HORA_DB_USER, CALCULO_HORA_DB_PASS, [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES => false,
-        ]);
+    $rows = [];
+    if (!$resultado) {
+        return $rows;
     }
-    return $pdo;
+    while ($row = mysqli_fetch_assoc($resultado)) {
+        $rows[] = $row;
+    }
+    return $rows;
+}
+
+function calculoHoraFetchOne($resultado): ?array
+{
+    if (!$resultado) {
+        return null;
+    }
+    $row = mysqli_fetch_assoc($resultado);
+    return $row ?: null;
 }
 
 function calculoHoraDefaultColegioId(): ?int

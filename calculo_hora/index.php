@@ -22,26 +22,25 @@ $colegioVistaId = $defaultColegioId !== null ? (int)$defaultColegioId : null;
 $totalSinHorario = 0;
 
 try {
-    $pdo = calculoHoraPdo();
+    $db = calculoHoraDb();
     if (!$isSuperAdmin && $defaultColegioId !== null) {
-        $stmtColegios = $pdo->prepare("SELECT id_colegio, nom_colegio FROM colegio WHERE id_colegio = :id_colegio ORDER BY nom_colegio");
-        $stmtColegios->execute(['id_colegio' => $defaultColegioId]);
+        $stmtColegios = $db->consulta("SELECT id_colegio, nom_colegio FROM colegio WHERE id_colegio = " . (int)$defaultColegioId . " ORDER BY nom_colegio");
     } else {
-        $stmtColegios = $pdo->query("SELECT id_colegio, nom_colegio FROM colegio WHERE id_colegio <> 15 ORDER BY nom_colegio");
+        $stmtColegios = $db->consulta("SELECT id_colegio, nom_colegio FROM colegio WHERE id_colegio <> 15 ORDER BY nom_colegio");
     }
-    $colegios = $stmtColegios->fetchAll(PDO::FETCH_ASSOC);
+    $colegios = calculoHoraFetchAll($stmtColegios);
 
-    $stmtCcosto = $pdo->query("SELECT id_ccosto, nom_ccosto, nom_corto FROM ccosto WHERE id_ccosto NOT IN (9900, 9901) ORDER BY id_ccosto");
-    $ccostos = $stmtCcosto->fetchAll(PDO::FETCH_ASSOC);
+    $stmtCcosto = $db->consulta("SELECT id_ccosto, nom_ccosto, nom_corto FROM ccosto WHERE id_ccosto NOT IN (2817, 9900, 9901) ORDER BY id_ccosto");
+    $ccostos = calculoHoraFetchAll($stmtCcosto);
 
-    $stmtCargo = $pdo->query("SELECT id_cargo, nom_cargo FROM cargo ORDER BY nom_cargo");
-    $cargos = $stmtCargo->fetchAll(PDO::FETCH_ASSOC);
+    $stmtCargo = $db->consulta("SELECT id_cargo, nom_cargo FROM cargo ORDER BY nom_cargo");
+    $cargos = calculoHoraFetchAll($stmtCargo);
 
-    $stmtNacionalidad = $pdo->query("SELECT id_nacionalidad, nom_nacionalidad FROM nacionalidad ORDER BY nom_nacionalidad");
-    $nacionalidades = $stmtNacionalidad->fetchAll(PDO::FETCH_ASSOC);
+    $stmtNacionalidad = $db->consulta("SELECT id_nacionalidad, nom_nacionalidad FROM nacionalidad ORDER BY nom_nacionalidad");
+    $nacionalidades = calculoHoraFetchAll($stmtNacionalidad);
 
-    $stmtSexo = $pdo->query("SELECT id_sexo, nom_sexo FROM sexo ORDER BY id_sexo");
-    $sexos = $stmtSexo->fetchAll(PDO::FETCH_ASSOC);
+    $stmtSexo = $db->consulta("SELECT id_sexo, nom_sexo FROM sexo ORDER BY id_sexo");
+    $sexos = calculoHoraFetchAll($stmtSexo);
 
     if ($isSuperAdmin) {
         if (isset($_GET['id_colegio']) && (int)$_GET['id_colegio'] > 0) {
@@ -52,7 +51,7 @@ try {
     }
 
     if ($colegioVistaId !== null) {
-        $stmtSinHorario = $pdo->prepare("
+        $stmtSinHorario = $db->consulta("
             SELECT COUNT(*) AS total
             FROM funcionario f
             INNER JOIN funcionario_colegio fco
@@ -60,24 +59,19 @@ try {
             INNER JOIN (
                 SELECT
                     ctr_sub.id_funcionario,
-                    ctr_sub.id_colegio
+                    ctr_sub.id_colegio,
+                    ctr_sub.id_ccosto
                 FROM (
                     SELECT
-                        fc.*,
+                        fcc.*,
                         ROW_NUMBER() OVER (
-                            PARTITION BY fc.id_funcionario, fc.id_colegio
+                            PARTITION BY fcc.id_funcionario, fcc.id_colegio
                             ORDER BY
-                                CASE
-                                    WHEN fc.fec_fin_contrato = '0000-00-00' OR fc.fec_fin_contrato >= CURDATE() THEN 0
-                                    ELSE 1
-                                END,
-                                CASE
-                                    WHEN fc.fec_inicio_contrato = '0000-00-00' THEN '1000-01-01'
-                                    ELSE fc.fec_inicio_contrato
-                                END DESC,
-                                fc.id DESC
+                                CASE WHEN fcc.estado_registro = 'activo' THEN 0 ELSE 1 END,
+                                fcc.updated_at DESC,
+                                fcc.id_funcionario_ccosto DESC
                         ) AS rn
-                    FROM funcionario_contrato fc
+                    FROM funcionario_ccosto_ fcc
                 ) ctr_sub
                 WHERE ctr_sub.rn = 1
             ) ctr
@@ -86,16 +80,13 @@ try {
             LEFT JOIN funcionario_horario fh
                 ON fh.id_funcionario = f.id_funcionario
                AND fh.id_colegio = ctr.id_colegio
-               AND fh.ano = :ano
+               AND fh.ano = " . (int)$anoActual . "
             WHERE (fco.vigente = 'si' OR fco.vigente IS NULL OR fco.vigente = '')
-              AND ctr.id_colegio = :id_colegio
+              AND ctr.id_colegio = " . (int)$colegioVistaId . "
+              AND ctr.id_ccosto NOT IN (2817, 9900, 9901)
               AND fh.id_funcionario IS NULL
         ");
-        $stmtSinHorario->execute([
-            'ano' => $anoActual,
-            'id_colegio' => $colegioVistaId,
-        ]);
-        $rowSinHorario = $stmtSinHorario->fetch(PDO::FETCH_ASSOC);
+        $rowSinHorario = calculoHoraFetchOne($stmtSinHorario);
         $totalSinHorario = isset($rowSinHorario['total']) ? (int)$rowSinHorario['total'] : 0;
     }
 } catch (Exception $e) {

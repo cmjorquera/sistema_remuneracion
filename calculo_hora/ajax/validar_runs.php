@@ -10,21 +10,24 @@ try {
         calculoHoraJsonResponse(['ok' => false, 'msg' => 'Sin RUNs para validar.']);
     }
 
-    $pdo = calculoHoraPdo();
+    $db = calculoHoraDb();
 
     // Normalizar RUNs y buscar en un solo query
     $runsNorm     = array_map(fn($r) => strtoupper(trim((string)$r)), $runs);
-    $placeholders = implode(',', array_fill(0, count($runsNorm), '?'));
+    $runsNorm = array_values(array_filter($runsNorm, fn($r) => $r !== ''));
+    if (empty($runsNorm)) {
+        calculoHoraJsonResponse(['ok' => false, 'msg' => 'Sin RUNs para validar.']);
+    }
+    $runsSql = array_map(fn($r) => "'" . $db->escape($r) . "'", $runsNorm);
 
-    $stmt = $pdo->prepare("
+    $stmt = $db->consulta("
         SELECT id_funcionario, run, nombre, ape_paterno, ape_materno
         FROM funcionario
-        WHERE run IN ($placeholders)
+        WHERE run IN (" . implode(',', $runsSql) . ")
     ");
-    $stmt->execute($runsNorm);
 
     $found = [];
-    while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+    while ($row = $db->fetch_array($stmt)) {
         $found[strtoupper(trim($row['run']))] = $row;
     }
 

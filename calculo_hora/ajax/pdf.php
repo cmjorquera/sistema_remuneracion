@@ -21,9 +21,9 @@ try {
         throw new Exception('Parámetros inválidos.');
     }
 
-    $pdo = calculoHoraPdo();
+    $db = calculoHoraDb();
 
-    $stmt = $pdo->prepare("
+    $stmt = $db->consulta("
         SELECT
             f.id_funcionario,
             f.run,
@@ -31,7 +31,7 @@ try {
             f.ape_paterno AS apellido_paterno,
             f.ape_materno AS apellido_materno,
             COALESCE(co.nom_colegio, '') AS nom_colegio,
-            ctr.id AS id_contrato_rel,
+            ctr.id_funcionario_ccosto AS id_contrato_rel,
             ctr.id_ccosto,
             COALESCE(TIME_TO_SEC(fa.htotal) / 60, 0) AS horas_semanales_cron,
             COALESCE(TIME_TO_SEC(fa.hpl_cro) / 60, 0) AS horas_lectivas,
@@ -41,8 +41,8 @@ try {
                 SELECT fh.observacion
                 FROM funcionario_horario fh
                 WHERE fh.id_funcionario = f.id_funcionario
-                  AND fh.id_colegio = :id_colegio
-                  AND fh.ano = :ano
+                  AND fh.id_colegio = $idColegio
+                  AND fh.ano = $ano
                   AND fh.observacion <> ''
                 ORDER BY fh.dia
                 LIMIT 1
@@ -50,29 +50,23 @@ try {
         FROM funcionario f
         INNER JOIN (
             SELECT
-                ctr_sub.id,
+                ctr_sub.id_funcionario_ccosto,
                 ctr_sub.id_funcionario,
                 ctr_sub.id_colegio,
                 ctr_sub.id_ccosto
             FROM (
                 SELECT
-                    fc.*,
+                    fcc.*,
                     ROW_NUMBER() OVER (
-                        PARTITION BY fc.id_funcionario, fc.id_colegio
+                        PARTITION BY fcc.id_funcionario, fcc.id_colegio
                         ORDER BY
-                            CASE
-                                WHEN fc.fec_fin_contrato = '0000-00-00' OR fc.fec_fin_contrato >= CURDATE() THEN 0
-                                ELSE 1
-                            END,
-                            CASE
-                                WHEN fc.fec_inicio_contrato = '0000-00-00' THEN '1000-01-01'
-                                ELSE fc.fec_inicio_contrato
-                            END DESC,
-                            fc.id DESC
+                            CASE WHEN fcc.estado_registro = 'activo' THEN 0 ELSE 1 END,
+                            fcc.updated_at DESC,
+                            fcc.id_funcionario_ccosto DESC
                     ) AS rn
-                FROM funcionario_contrato fc
-                WHERE fc.id_funcionario = :id_funcionario
-                  AND fc.id_colegio = :id_colegio
+                FROM funcionario_ccosto_ fcc
+                WHERE fcc.id_funcionario = $idFuncionario
+                  AND fcc.id_colegio = $idColegio
             ) ctr_sub
             WHERE ctr_sub.rn = 1
         ) ctr
@@ -82,22 +76,17 @@ try {
         LEFT JOIN funcionario_anexo fa
             ON fa.id_funcionario = f.id_funcionario
            AND fa.id_colegio = ctr.id_colegio
-           AND fa.ano = :ano
-        WHERE f.id_funcionario = :id_funcionario
+           AND fa.ano = $ano
+        WHERE f.id_funcionario = $idFuncionario
         LIMIT 1
     ");
-    $stmt->execute([
-        'id_funcionario' => $idFuncionario,
-        'id_colegio' => $idColegio,
-        'ano' => $ano,
-    ]);
-    $contrato = $stmt->fetch();
+    $contrato = $db->fetch_array($stmt);
 
     if (!$contrato) {
         throw new Exception('No se encontró el horario solicitado.');
     }
 
-    $stmtDias = $pdo->prepare("
+    $stmtDias = $db->consulta("
         SELECT
             CASE dia
                 WHEN 1 THEN 'LUN'
@@ -112,18 +101,13 @@ try {
             TIME_FORMAT(t_inicio, '%H:%i') AS tar_ini,
             TIME_FORMAT(t_fin, '%H:%i') AS tar_fin
         FROM funcionario_horario
-        WHERE id_funcionario = :id_funcionario
-          AND id_colegio = :id_colegio
-          AND ano = :ano
+        WHERE id_funcionario = $idFuncionario
+          AND id_colegio = $idColegio
+          AND ano = $ano
           AND dia BETWEEN 1 AND 5
         ORDER BY dia
     ");
-    $stmtDias->execute([
-        'id_funcionario' => $idFuncionario,
-        'id_colegio' => $idColegio,
-        'ano' => $ano,
-    ]);
-    $dias = $stmtDias->fetchAll();
+    $dias = calculoHoraFetchAll($stmtDias);
 
     $labels = [
         'LUN' => 'Lunes',

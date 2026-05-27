@@ -17,23 +17,22 @@ try {
         calculoHoraJsonResponse(array('ok' => false, 'msg' => 'Datos inválidos.'));
     }
 
-    $pdo = calculoHoraPdo();
-    $stmtFun = $pdo->prepare("SELECT id_funcionario FROM funcionario WHERE run = :run LIMIT 1");
-    $stmtFun->execute(array('run' => $run));
-    $fun = $stmtFun->fetch();
+    $db = calculoHoraDb();
+    $runEsc = $db->escape($run);
+    $stmtFun = $db->consulta("SELECT id_funcionario FROM funcionario WHERE run = '$runEsc' LIMIT 1");
+    $fun = $db->fetch_array($stmtFun);
     if (!$fun) {
         calculoHoraJsonResponse(array('ok' => false, 'msg' => 'Funcionario no encontrado.'));
     }
     $idFuncionario = (int)$fun['id_funcionario'];
 
     if ($anoOrigen <= 0) {
-        $stmtAno = $pdo->prepare("
+        $stmtAno = $db->consulta("
             SELECT MAX(ano) AS ano_origen
             FROM funcionario_horario
-            WHERE id_funcionario = :id_funcionario AND id_colegio = :id_colegio AND ano < :ano_destino
+            WHERE id_funcionario = $idFuncionario AND id_colegio = $idColegio AND ano < $anoDestino
         ");
-        $stmtAno->execute(array('id_funcionario' => $idFuncionario, 'id_colegio' => $idColegio, 'ano_destino' => $anoDestino));
-        $rowAno = $stmtAno->fetch();
+        $rowAno = $db->fetch_array($stmtAno);
         $anoOrigen = isset($rowAno['ano_origen']) ? (int)$rowAno['ano_origen'] : 0;
     }
 
@@ -41,48 +40,40 @@ try {
         calculoHoraJsonResponse(array('ok' => false, 'msg' => 'No existe horario anterior para replicar.'));
     }
 
-    $stmtSrc = $pdo->prepare("
+    $stmtSrc = $db->consulta("
         SELECT dia, m_inicio, m_fin, t_inicio, t_fin, observacion
         FROM funcionario_horario
-        WHERE id_funcionario = :id_funcionario AND id_colegio = :id_colegio AND ano = :ano_origen AND dia BETWEEN 1 AND 5
+        WHERE id_funcionario = $idFuncionario AND id_colegio = $idColegio AND ano = $anoOrigen AND dia BETWEEN 1 AND 5
         ORDER BY dia
     ");
-    $stmtSrc->execute(array('id_funcionario' => $idFuncionario, 'id_colegio' => $idColegio, 'ano_origen' => $anoOrigen));
-    $rows = $stmtSrc->fetchAll();
+    $rows = calculoHoraFetchAll($stmtSrc);
     if (empty($rows)) {
         calculoHoraJsonResponse(array('ok' => false, 'msg' => 'No hay horario anterior para replicar.'));
     }
 
-    $pdo->beginTransaction();
-    $stmtDel = $pdo->prepare("
+    $db->consulta("START TRANSACTION");
+    $db->consulta("
         DELETE FROM funcionario_horario
-        WHERE id_funcionario = :id_funcionario AND id_colegio = :id_colegio AND ano = :ano_destino AND dia BETWEEN 1 AND 5
-    ");
-    $stmtDel->execute(array('id_funcionario' => $idFuncionario, 'id_colegio' => $idColegio, 'ano_destino' => $anoDestino));
-
-    $stmtIns = $pdo->prepare("
-        INSERT INTO funcionario_horario (id_funcionario, dia, m_inicio, m_fin, t_inicio, t_fin, id_colegio, ano, observacion)
-        VALUES (:id_funcionario, :dia, :m_inicio, :m_fin, :t_inicio, :t_fin, :id_colegio, :ano_destino, :observacion)
+        WHERE id_funcionario = $idFuncionario AND id_colegio = $idColegio AND ano = $anoDestino AND dia BETWEEN 1 AND 5
     ");
     foreach ($rows as $row) {
-        $stmtIns->execute(array(
-            'id_funcionario' => $idFuncionario,
-            'dia' => (int)$row['dia'],
-            'm_inicio' => $row['m_inicio'],
-            'm_fin' => $row['m_fin'],
-            't_inicio' => $row['t_inicio'],
-            't_fin' => $row['t_fin'],
-            'id_colegio' => $idColegio,
-            'ano_destino' => $anoDestino,
-            'observacion' => $row['observacion'],
-        ));
+        $dia = (int)$row['dia'];
+        $mInicio = $row['m_inicio'] !== null ? "'" . $db->escape($row['m_inicio']) . "'" : 'NULL';
+        $mFin = $row['m_fin'] !== null ? "'" . $db->escape($row['m_fin']) . "'" : 'NULL';
+        $tInicio = $row['t_inicio'] !== null ? "'" . $db->escape($row['t_inicio']) . "'" : 'NULL';
+        $tFin = $row['t_fin'] !== null ? "'" . $db->escape($row['t_fin']) . "'" : 'NULL';
+        $observacion = $db->escape($row['observacion']);
+        $db->consulta("
+            INSERT INTO funcionario_horario (id_funcionario, dia, m_inicio, m_fin, t_inicio, t_fin, id_colegio, ano, observacion)
+            VALUES ($idFuncionario, $dia, $mInicio, $mFin, $tInicio, $tFin, $idColegio, $anoDestino, '$observacion')
+        ");
     }
 
-    $pdo->commit();
+    $db->consulta("COMMIT");
     calculoHoraJsonResponse(array('ok' => true, 'msg' => 'Horario replicado desde ' . $anoOrigen . '.'));
 } catch (Exception $e) {
-    if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
-        $pdo->rollBack();
+    if (isset($db)) {
+        $db->consulta("ROLLBACK");
     }
     calculoHoraJsonResponse(array('ok' => false, 'msg' => $e->getMessage()));
 }

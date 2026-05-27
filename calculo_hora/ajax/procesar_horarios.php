@@ -10,7 +10,7 @@ try {
     }
 
     $idColegio = isset($data['id_colegio']) ? (int)$data['id_colegio'] : 0;
-    $ano       = isset($data['ano'])        ? (int)$data['ano']        : 0;
+    $ano       = isset($data['ano']) ? (int)$data['ano'] : 0;
     $rows      = isset($data['rows']) && is_array($data['rows']) ? $data['rows'] : [];
 
     if ($idColegio <= 0 || $ano <= 0) {
@@ -20,111 +20,31 @@ try {
         calculoHoraJsonResponse(['ok' => false, 'msg' => 'No hay filas para procesar.']);
     }
 
-    $pdo = calculoHoraPdo();
-
+    $db = calculoHoraDb();
     $mapDias = ['lun' => 1, 'mar' => 2, 'mie' => 3, 'jue' => 4, 'vie' => 5];
-
-    $stmtBuscarFun  = $pdo->prepare("SELECT id_funcionario FROM funcionario WHERE run = :run LIMIT 1");
-    $stmtUpdateFun  = $pdo->prepare("
-        UPDATE funcionario
-        SET nombre = :nombre, ape_paterno = :ape_paterno, ape_materno = :ape_materno
-        WHERE id_funcionario = :id_funcionario
-    ");
-    $stmtInsertFun  = $pdo->prepare("
-        INSERT INTO funcionario (run, nombre, ape_paterno, ape_materno, id_nacionalidad, id_sexo)
-        VALUES (:run, :nombre, :ape_paterno, :ape_materno, 0, 0)
-    ");
-    $stmtBuscarRel  = $pdo->prepare("
-        SELECT id_funcionario_ccosto
-        FROM funcionario_ccosto_
-        WHERE id_funcionario = :id_funcionario
-          AND id_colegio = :id_colegio
-          AND id_ccosto = :id_ccosto
-        ORDER BY id_funcionario_ccosto DESC
-        LIMIT 1
-    ");
-    $stmtUpdateRel  = $pdo->prepare("
-        UPDATE funcionario_ccosto_
-        SET id_cargo = :id_cargo, estado_registro = 1, updated_at = NOW()
-        WHERE id_funcionario_ccosto = :id_funcionario_ccosto
-    ");
-    $stmtInsertRel  = $pdo->prepare("
-        INSERT INTO funcionario_ccosto_ (
-            id_funcionario, id_colegio, id_ccosto, id_cargo,
-            id_contrato_origen, id_usuario_creacion,
-            fecha_creacion, hora_creacion, ip_creacion,
-            estado_registro, created_at, updated_at
-        ) VALUES (
-            :id_funcionario, :id_colegio, :id_ccosto, :id_cargo,
-            0, :id_usuario,
-            CURDATE(), CURTIME(), :ip,
-            1, NOW(), NOW()
-        )
-    ");
-    $stmtDelHorario = $pdo->prepare("
-        DELETE FROM funcionario_horario
-        WHERE id_funcionario = :id_funcionario
-          AND id_colegio = :id_colegio
-          AND ano = :ano
-          AND dia BETWEEN 1 AND 5
-    ");
-    $stmtInsHorario = $pdo->prepare("
-        INSERT INTO funcionario_horario (
-            id_funcionario, dia, m_inicio, m_fin, t_inicio, t_fin,
-            id_colegio, ano, observacion
-        ) VALUES (
-            :id_funcionario, :dia, :m_inicio, :m_fin, :t_inicio, :t_fin,
-            :id_colegio, :ano, :observacion
-        )
-    ");
-    $stmtAnexoCheck = $pdo->prepare("
-        SELECT id_funcionario FROM funcionario_anexo
-        WHERE id_funcionario = :id_funcionario
-          AND id_colegio = :id_colegio
-          AND ano = :ano
-        LIMIT 1
-    ");
-    $stmtAnexoUpd   = $pdo->prepare("
-        UPDATE funcionario_anexo
-        SET htotal = :htotal, hpl_num = 0, hpl_cro = '00:00:00',
-            hpnl_num = 0, hpnl_cro = '00:00:00', colacion = :colacion
-        WHERE id_funcionario = :id_funcionario
-          AND id_colegio = :id_colegio
-          AND ano = :ano
-    ");
-    $stmtAnexoIns   = $pdo->prepare("
-        INSERT INTO funcionario_anexo (
-            id_funcionario, id_colegio, ano,
-            htotal, hpl_num, hpl_cro, hpnl_num, hpnl_cro, colacion
-        ) VALUES (
-            :id_funcionario, :id_colegio, :ano,
-            :htotal, 0, '00:00:00', 0, '00:00:00', :colacion
-        )
-    ");
-
     $idUsuario = isset($_SESSION['id_usuario']) ? (int)$_SESSION['id_usuario'] : 0;
-    $ip        = isset($_SERVER['REMOTE_ADDR']) ? (string)$_SERVER['REMOTE_ADDR'] : '';
+    $ip = $db->escape(isset($_SERVER['REMOTE_ADDR']) ? (string)$_SERVER['REMOTE_ADDR'] : '');
 
-    $procesadas   = 0;
-    $encontrados  = 0;
-    $creados      = 0;
-    $insertados   = 0;
+    $procesadas = 0;
+    $encontrados = 0;
+    $creados = 0;
+    $insertados = 0;
     $actualizados = 0;
-    $errores      = [];
+    $errores = [];
 
     foreach ($rows as $row) {
         $fila = isset($row['_fila']) ? (int)$row['_fila'] : 0;
+        $run = '';
 
         try {
-            $run        = strtoupper(trim((string)(isset($row['run']) ? $row['run'] : '')));
-            $nombre     = trim((string)(isset($row['nombre']) ? $row['nombre'] : ''));
+            $run = strtoupper(trim((string)(isset($row['run']) ? $row['run'] : '')));
+            $nombre = trim((string)(isset($row['nombre']) ? $row['nombre'] : ''));
             $apePaterno = trim((string)(isset($row['ape_paterno']) ? $row['ape_paterno'] : ''));
             $apeMaterno = trim((string)(isset($row['ape_materno']) ? $row['ape_materno'] : ''));
-            $idCcosto   = isset($row['id_ccosto']) ? (int)$row['id_ccosto'] : 0;
-            $idCargo    = isset($row['id_cargo'])  ? (int)$row['id_cargo']  : 0;
+            $idCcosto = isset($row['id_ccosto']) ? (int)$row['id_ccosto'] : 0;
+            $idCargo = isset($row['id_cargo']) ? (int)$row['id_cargo'] : 0;
             $observacion = trim((string)(isset($row['observacion']) ? $row['observacion'] : ''));
 
-            // Validate RUN (digits-digit or digits-K)
             if ($run === '' || !preg_match('/^\d{7,8}-[\dkK]$/', $run)) {
                 throw new Exception("RUN inválido: \"$run\"");
             }
@@ -132,63 +52,77 @@ try {
                 throw new Exception('Nombre o apellido paterno vacío.');
             }
 
-            $pdo->beginTransaction();
+            $runEsc = $db->escape($run);
+            $nombreEsc = $db->escape($nombre);
+            $apePaternoEsc = $db->escape($apePaterno);
+            $apeMaternoEsc = $db->escape($apeMaterno);
+            $observacionEsc = $db->escape($observacion);
 
-            // 1. Funcionario upsert
-            $stmtBuscarFun->execute(['run' => $run]);
-            $rowFun = $stmtBuscarFun->fetch();
+            $db->consulta("START TRANSACTION");
 
+            $rowFun = $db->fetch_array($db->consulta("SELECT id_funcionario FROM funcionario WHERE run = '$runEsc' LIMIT 1"));
             if ($rowFun) {
                 $idFuncionario = (int)$rowFun['id_funcionario'];
-                $stmtUpdateFun->execute([
-                    'nombre'      => $nombre,
-                    'ape_paterno' => $apePaterno,
-                    'ape_materno' => $apeMaterno,
-                    'id_funcionario' => $idFuncionario,
-                ]);
+                $db->consulta("
+                    UPDATE funcionario
+                    SET nombre = '$nombreEsc',
+                        ape_paterno = '$apePaternoEsc',
+                        ape_materno = '$apeMaternoEsc'
+                    WHERE id_funcionario = $idFuncionario
+                ");
                 $encontrados++;
             } else {
-                $stmtInsertFun->execute([
-                    'run'         => $run,
-                    'nombre'      => $nombre,
-                    'ape_paterno' => $apePaterno,
-                    'ape_materno' => $apeMaterno,
-                ]);
-                $idFuncionario = (int)$pdo->lastInsertId();
+                $db->consulta("
+                    INSERT INTO funcionario (run, nombre, ape_paterno, ape_materno, id_nacionalidad, id_sexo)
+                    VALUES ('$runEsc', '$nombreEsc', '$apePaternoEsc', '$apeMaternoEsc', 0, 0)
+                ");
+                $idFuncionario = (int)$db->getInsertId();
                 $creados++;
             }
 
-            // 2. funcionario_ccosto_ upsert
             if ($idCcosto > 0) {
-                $stmtBuscarRel->execute([
-                    'id_funcionario' => $idFuncionario,
-                    'id_colegio'     => $idColegio,
-                    'id_ccosto'      => $idCcosto,
-                ]);
-                $rowRel = $stmtBuscarRel->fetch();
+                $rowRel = $db->fetch_array($db->consulta("
+                    SELECT id_funcionario_ccosto
+                    FROM funcionario_ccosto_
+                    WHERE id_funcionario = $idFuncionario
+                      AND id_colegio = $idColegio
+                      AND id_ccosto = $idCcosto
+                    ORDER BY id_funcionario_ccosto DESC
+                    LIMIT 1
+                "));
                 if ($rowRel) {
-                    $stmtUpdateRel->execute([
-                        'id_cargo'               => $idCargo,
-                        'id_funcionario_ccosto'  => (int)$rowRel['id_funcionario_ccosto'],
-                    ]);
+                    $idRel = (int)$rowRel['id_funcionario_ccosto'];
+                    $db->consulta("
+                        UPDATE funcionario_ccosto_
+                        SET id_cargo = $idCargo,
+                            estado_registro = 'activo',
+                            updated_at = NOW()
+                        WHERE id_funcionario_ccosto = $idRel
+                    ");
                 } else {
-                    $stmtInsertRel->execute([
-                        'id_funcionario' => $idFuncionario,
-                        'id_colegio'     => $idColegio,
-                        'id_ccosto'      => $idCcosto,
-                        'id_cargo'       => $idCargo,
-                        'id_usuario'     => $idUsuario,
-                        'ip'             => $ip,
-                    ]);
+                    $db->consulta("
+                        INSERT INTO funcionario_ccosto_ (
+                            id_funcionario, id_colegio, id_ccosto, id_cargo,
+                            id_contrato_origen, id_usuario_creacion,
+                            fecha_creacion, hora_creacion, ip_creacion,
+                            estado_registro, created_at, updated_at
+                        ) VALUES (
+                            $idFuncionario, $idColegio, $idCcosto, $idCargo,
+                            0, $idUsuario,
+                            CURDATE(), CURTIME(), '$ip',
+                            'activo', NOW(), NOW()
+                        )
+                    ");
                 }
             }
 
-            // 3. Delete existing horario days 1-5 and re-insert
-            $stmtDelHorario->execute([
-                'id_funcionario' => $idFuncionario,
-                'id_colegio'     => $idColegio,
-                'ano'            => $ano,
-            ]);
+            $db->consulta("
+                DELETE FROM funcionario_horario
+                WHERE id_funcionario = $idFuncionario
+                  AND id_colegio = $idColegio
+                  AND ano = $ano
+                  AND dia BETWEEN 1 AND 5
+            ");
 
             $totalMinutos = 0;
             foreach ($mapDias as $prefix => $diaNum) {
@@ -197,86 +131,90 @@ try {
                 $tIni = normalizeTime(isset($row["{$prefix}_t_ini"]) ? $row["{$prefix}_t_ini"] : '');
                 $tFin = normalizeTime(isset($row["{$prefix}_t_fin"]) ? $row["{$prefix}_t_fin"] : '');
 
-                $stmtInsHorario->execute([
-                    'id_funcionario' => $idFuncionario,
-                    'dia'            => $diaNum,
-                    'm_inicio'       => $mIni,
-                    'm_fin'          => $mFin,
-                    't_inicio'       => $tIni,
-                    't_fin'          => $tFin,
-                    'id_colegio'     => $idColegio,
-                    'ano'            => $ano,
-                    'observacion'    => $observacion,
-                ]);
+                $mIniSql = $mIni === null ? 'NULL' : "'" . $db->escape($mIni) . "'";
+                $mFinSql = $mFin === null ? 'NULL' : "'" . $db->escape($mFin) . "'";
+                $tIniSql = $tIni === null ? 'NULL' : "'" . $db->escape($tIni) . "'";
+                $tFinSql = $tFin === null ? 'NULL' : "'" . $db->escape($tFin) . "'";
+
+                $db->consulta("
+                    INSERT INTO funcionario_horario (
+                        id_funcionario, dia, m_inicio, m_fin, t_inicio, t_fin,
+                        id_colegio, ano, observacion
+                    ) VALUES (
+                        $idFuncionario, $diaNum, $mIniSql, $mFinSql, $tIniSql, $tFinSql,
+                        $idColegio, $ano, '$observacionEsc'
+                    )
+                ");
 
                 $totalMinutos += blockMinutes($mIni, $mFin) + blockMinutes($tIni, $tFin);
             }
 
-            // 4. funcionario_anexo upsert
-            $htotal  = minutesToHHMMSS($totalMinutos);
-            $colacion = 0; // template doesn't carry colacion; default to 0
+            $htotal = $db->escape(minutesToHHMMSS($totalMinutos));
+            $colacion = 0;
+            $anexo = $db->fetch_array($db->consulta("
+                SELECT id_funcionario
+                FROM funcionario_anexo
+                WHERE id_funcionario = $idFuncionario
+                  AND id_colegio = $idColegio
+                  AND ano = $ano
+                LIMIT 1
+            "));
 
-            $stmtAnexoCheck->execute([
-                'id_funcionario' => $idFuncionario,
-                'id_colegio'     => $idColegio,
-                'ano'            => $ano,
-            ]);
-            if ($stmtAnexoCheck->fetch()) {
-                $stmtAnexoUpd->execute([
-                    'htotal'         => $htotal,
-                    'colacion'       => $colacion,
-                    'id_funcionario' => $idFuncionario,
-                    'id_colegio'     => $idColegio,
-                    'ano'            => $ano,
-                ]);
+            if ($anexo) {
+                $db->consulta("
+                    UPDATE funcionario_anexo
+                    SET htotal = '$htotal',
+                        hpl_num = 0,
+                        hpl_cro = '00:00:00',
+                        hpnl_num = 0,
+                        hpnl_cro = '00:00:00',
+                        colacion = $colacion
+                    WHERE id_funcionario = $idFuncionario
+                      AND id_colegio = $idColegio
+                      AND ano = $ano
+                ");
                 $actualizados++;
             } else {
-                $stmtAnexoIns->execute([
-                    'id_funcionario' => $idFuncionario,
-                    'id_colegio'     => $idColegio,
-                    'ano'            => $ano,
-                    'htotal'         => $htotal,
-                    'colacion'       => $colacion,
-                ]);
+                $db->consulta("
+                    INSERT INTO funcionario_anexo (
+                        id_funcionario, id_colegio, ano,
+                        htotal, hpl_num, hpl_cro, hpnl_num, hpnl_cro, colacion
+                    ) VALUES (
+                        $idFuncionario, $idColegio, $ano,
+                        '$htotal', 0, '00:00:00', 0, '00:00:00', $colacion
+                    )
+                ");
                 $insertados++;
             }
 
-            $pdo->commit();
+            $db->consulta("COMMIT");
             $procesadas++;
-
         } catch (Exception $e) {
-            if ($pdo->inTransaction()) {
-                $pdo->rollBack();
-            }
+            $db->consulta("ROLLBACK");
             $errores[] = [
                 'fila' => $fila,
-                'run'  => isset($run) ? $run : '',
-                'msg'  => $e->getMessage(),
+                'run' => $run,
+                'msg' => $e->getMessage(),
             ];
         }
     }
 
     calculoHoraJsonResponse([
-        'ok'            => true,
-        'procesadas'    => $procesadas,
-        'encontrados'   => $encontrados,
-        'creados'       => $creados,
-        'insertados'    => $insertados,
-        'actualizados'  => $actualizados,
+        'ok' => true,
+        'procesadas' => $procesadas,
+        'encontrados' => $encontrados,
+        'creados' => $creados,
+        'insertados' => $insertados,
+        'actualizados' => $actualizados,
         'errores_count' => count($errores),
-        'errores'       => $errores,
+        'errores' => $errores,
     ]);
-
 } catch (Exception $e) {
-    if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
-        $pdo->rollBack();
+    if (isset($db)) {
+        $db->consulta("ROLLBACK");
     }
     calculoHoraJsonResponse(['ok' => false, 'msg' => $e->getMessage()]);
 }
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
 
 function normalizeTime($val): ?string
 {
@@ -284,12 +222,10 @@ function normalizeTime($val): ?string
         return null;
     }
     $s = trim((string)$val);
-    // Already HH:MM or HH:MM:SS
     if (preg_match('/^\d{1,2}:\d{2}(:\d{2})?$/', $s)) {
         [$h, $m] = explode(':', $s);
         return sprintf('%02d:%02d:00', (int)$h, (int)$m);
     }
-    // Excel serial fraction (0 < n < 1)
     if (is_numeric($s)) {
         $frac = (float)$s;
         if ($frac > 0 && $frac < 1) {

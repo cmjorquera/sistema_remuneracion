@@ -17,7 +17,7 @@ function chHorarioValor($value)
 }
 
 try {
-    $pdo = calculoHoraPdo();
+    $db = calculoHoraDb();
     $isSuperAdmin = calculoHoraIsSuperAdmin();
 
     $idFuncionario = isset($_REQUEST['id_funcionario']) ? (int)$_REQUEST['id_funcionario'] : 0;
@@ -33,20 +33,15 @@ try {
         calculoHoraJsonResponse(['ok' => false, 'msg' => 'Parámetros inválidos.']);
     }
 
-    $stmtEstado = $pdo->prepare("
+    $stmtEstado = $db->consulta("
         SELECT
-            SUM(CASE WHEN ano = :ano_actual THEN 1 ELSE 0 END) AS total_actual,
-            MAX(CASE WHEN ano < :ano_actual THEN ano ELSE 0 END) AS ultimo_ano_historico
+            SUM(CASE WHEN ano = $anoActual THEN 1 ELSE 0 END) AS total_actual,
+            MAX(CASE WHEN ano < $anoActual THEN ano ELSE 0 END) AS ultimo_ano_historico
         FROM funcionario_horario
-        WHERE id_funcionario = :id_funcionario
-          AND id_colegio = :id_colegio
+        WHERE id_funcionario = $idFuncionario
+          AND id_colegio = $idColegio
     ");
-    $stmtEstado->execute([
-        'id_funcionario' => $idFuncionario,
-        'id_colegio' => $idColegio,
-        'ano_actual' => $anoActual,
-    ]);
-    $estadoRow = $stmtEstado->fetch();
+    $estadoRow = $db->fetch_array($stmtEstado);
 
     $estado = 'sin_horario';
     $anoCargado = $anoActual;
@@ -70,14 +65,14 @@ try {
         ]);
     }
 
-    $stmtFuncionario = $pdo->prepare("
+    $stmtFuncionario = $db->consulta("
         SELECT
             f.id_funcionario,
             f.run,
             CONCAT_WS(' ', f.nombre, f.ape_paterno, f.ape_materno) AS nombre_completo,
             COALESCE(co.nom_colegio, '') AS colegio,
             COALESCE(car.nom_cargo, '') AS cargo,
-            COALESCE(ctr.id, 0) AS id_contrato_rel,
+            COALESCE(ctr.id_funcionario_ccosto, 0) AS id_contrato_rel,
             COALESCE(ctr.id_ccosto, 0) AS id_ccosto,
             COALESCE(ctr.id_cargo, 0) AS id_cargo,
             COALESCE(f.id_nacionalidad, 0) AS id_nacionalidad,
@@ -87,7 +82,7 @@ try {
                 FROM funcionario_horario fh
                 WHERE fh.id_funcionario = f.id_funcionario
                   AND fh.id_colegio = fco.id_colegio
-                  AND fh.ano = :ano_cargado
+                  AND fh.ano = $anoCargado
                   AND fh.observacion IS NOT NULL
                   AND fh.observacion <> ''
                 ORDER BY fh.dia
@@ -98,28 +93,22 @@ try {
             ON fco.id_funcionario = f.id_funcionario
         LEFT JOIN (
             SELECT
-                ctr_sub.id,
+                ctr_sub.id_funcionario_ccosto,
                 ctr_sub.id_funcionario,
                 ctr_sub.id_colegio,
                 ctr_sub.id_ccosto,
                 ctr_sub.id_cargo
             FROM (
                 SELECT
-                    fc.*,
+                    fcc.*,
                     ROW_NUMBER() OVER (
-                        PARTITION BY fc.id_funcionario, fc.id_colegio
+                        PARTITION BY fcc.id_funcionario, fcc.id_colegio
                         ORDER BY
-                            CASE
-                                WHEN fc.fec_fin_contrato = '0000-00-00' OR fc.fec_fin_contrato >= CURDATE() THEN 0
-                                ELSE 1
-                            END,
-                            CASE
-                                WHEN fc.fec_inicio_contrato = '0000-00-00' THEN '1000-01-01'
-                                ELSE fc.fec_inicio_contrato
-                            END DESC,
-                            fc.id DESC
+                            CASE WHEN fcc.estado_registro = 'activo' THEN 0 ELSE 1 END,
+                            fcc.updated_at DESC,
+                            fcc.id_funcionario_ccosto DESC
                     ) AS rn
-                FROM funcionario_contrato fc
+                FROM funcionario_ccosto_ fcc
             ) ctr_sub
             WHERE ctr_sub.rn = 1
         ) ctr
@@ -129,22 +118,17 @@ try {
             ON co.id_colegio = fco.id_colegio
         LEFT JOIN cargo car
             ON car.id_cargo = ctr.id_cargo
-        WHERE f.id_funcionario = :id_funcionario
-          AND fco.id_colegio = :id_colegio
+        WHERE f.id_funcionario = $idFuncionario
+          AND fco.id_colegio = $idColegio
         LIMIT 1
     ");
-    $stmtFuncionario->execute([
-        'id_funcionario' => $idFuncionario,
-        'id_colegio' => $idColegio,
-        'ano_cargado' => $anoCargado,
-    ]);
-    $funcionario = $stmtFuncionario->fetch();
+    $funcionario = $db->fetch_array($stmtFuncionario);
 
     if (!$funcionario) {
         calculoHoraJsonResponse(['ok' => false, 'msg' => 'No se encontró el funcionario solicitado.']);
     }
 
-    $stmtResumen = $pdo->prepare("
+    $stmtResumen = $db->consulta("
         SELECT
             COALESCE(htotal, '00:00:00') AS htotal,
             COALESCE(hpl_num, 0) AS hpl_num,
@@ -153,17 +137,12 @@ try {
             COALESCE(hpnl_cro, '00:00:00') AS hpnl_cro,
             COALESCE(colacion, 0) AS colacion
         FROM funcionario_anexo
-        WHERE id_funcionario = :id_funcionario
-          AND id_colegio = :id_colegio
-          AND ano = :ano_cargado
+        WHERE id_funcionario = $idFuncionario
+          AND id_colegio = $idColegio
+          AND ano = $anoCargado
         LIMIT 1
     ");
-    $stmtResumen->execute([
-        'id_funcionario' => $idFuncionario,
-        'id_colegio' => $idColegio,
-        'ano_cargado' => $anoCargado,
-    ]);
-    $resumen = $stmtResumen->fetch();
+    $resumen = $db->fetch_array($stmtResumen);
     if (!$resumen) {
         $resumen = [
             'htotal' => '00:00:00',
@@ -175,7 +154,7 @@ try {
         ];
     }
 
-    $stmtDias = $pdo->prepare("
+    $stmtDias = $db->consulta("
         SELECT
             dia,
             CASE dia
@@ -191,20 +170,15 @@ try {
             t_inicio,
             t_fin
         FROM funcionario_horario
-        WHERE id_funcionario = :id_funcionario
-          AND id_colegio = :id_colegio
-          AND ano = :ano_cargado
+        WHERE id_funcionario = $idFuncionario
+          AND id_colegio = $idColegio
+          AND ano = $anoCargado
           AND dia BETWEEN 1 AND 5
         ORDER BY dia
     ");
-    $stmtDias->execute([
-        'id_funcionario' => $idFuncionario,
-        'id_colegio' => $idColegio,
-        'ano_cargado' => $anoCargado,
-    ]);
 
     $diasMap = [];
-    while ($row = $stmtDias->fetch()) {
+    while ($row = $db->fetch_array($stmtDias)) {
         $diasMap[(int)$row['dia']] = [
             'dia' => (int)$row['dia'],
             'nombre' => $row['nombre'],

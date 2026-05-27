@@ -14,10 +14,10 @@ $ccostos  = [];
 $cargos   = [];
 
 try {
-    $pdo = calculoHoraPdo();
-    $colegios = $pdo->query("SELECT id_colegio, nom_colegio FROM colegio ORDER BY nom_colegio")->fetchAll();
-    $ccostos  = $pdo->query("SELECT id_ccosto, nom_ccosto, nom_corto FROM ccosto ORDER BY id_ccosto")->fetchAll();
-    $cargos   = $pdo->query("SELECT id_cargo, nom_cargo FROM cargo ORDER BY nom_cargo")->fetchAll();
+    $db = calculoHoraDb();
+    $colegios = calculoHoraFetchAll($db->consulta("SELECT id_colegio, nom_colegio FROM colegio ORDER BY nom_colegio"));
+    $ccostos  = calculoHoraFetchAll($db->consulta("SELECT id_ccosto, nom_ccosto, nom_corto FROM ccosto WHERE id_ccosto NOT IN (2817, 9900, 9901) ORDER BY id_ccosto"));
+    $cargos   = calculoHoraFetchAll($db->consulta("SELECT id_cargo, nom_cargo FROM cargo ORDER BY nom_cargo"));
 } catch (Exception $e) { /* seguimos sin catálogos */ }
 ?>
 <!doctype html>

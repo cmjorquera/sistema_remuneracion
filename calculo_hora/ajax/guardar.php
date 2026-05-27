@@ -92,72 +92,54 @@ try {
         ");
 
         $resContrato = $db->consulta("
-            SELECT id
-            FROM funcionario_contrato
+            SELECT id_funcionario_ccosto
+            FROM funcionario_ccosto_
             WHERE id_funcionario = $idFuncionario
               AND id_colegio = $idColegio
-            ORDER BY
-                CASE
-                    WHEN fec_fin_contrato = '0000-00-00' OR fec_fin_contrato >= CURDATE() THEN 0
-                    ELSE 1
-                END,
-                CASE
-                    WHEN fec_inicio_contrato = '0000-00-00' THEN '1000-01-01'
-                    ELSE fec_inicio_contrato
-                END DESC,
-                id DESC
+              AND id_ccosto = $idCcosto
+            ORDER BY id_funcionario_ccosto DESC
             LIMIT 1
         ");
         $contratoExistente = $db->fetch_array($resContrato);
 
         if ($contratoExistente) {
-            $contratoId = (int)$contratoExistente['id'];
+            $contratoId = (int)$contratoExistente['id_funcionario_ccosto'];
             $db->consulta("
-                UPDATE funcionario_contrato
-                SET id_ccosto = $idCcosto,
-                    id_cargo = $idCargo
-                WHERE id = $contratoId
+                UPDATE funcionario_ccosto_
+                SET id_cargo = $idCargo,
+                    estado_registro = 'activo',
+                    updated_at = NOW()
+                WHERE id_funcionario_ccosto = $contratoId
             ");
         } else {
+            $idUsuarioCreacion = isset($_SESSION['id_usuario']) ? (int)$_SESSION['id_usuario'] : 0;
+            $ipCreacion = $db->escape(isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '');
             $db->consulta("
-                INSERT INTO funcionario_contrato (
+                INSERT INTO funcionario_ccosto_ (
                     id_funcionario,
                     id_colegio,
                     id_ccosto,
                     id_cargo,
-                    id_contrato,
-                    fec_ingreso,
-                    fec_firma_contrato,
-                    fec_inicio_contrato,
-                    sueldo,
-                    causal_ter_contrato,
-                    articulo_22,
-                    bh_planta,
-                    id_contrato_tipo,
-                    fec_fin_contrato,
-                    id_contrato_formato,
-                    id_contrato_reemplazo,
-                    reemplazo
+                    id_contrato_origen,
+                    id_usuario_creacion,
+                    fecha_creacion,
+                    hora_creacion,
+                    ip_creacion,
+                    estado_registro
                 ) VALUES (
                     $idFuncionario,
                     $idColegio,
                     $idCcosto,
                     $idCargo,
                     0,
-                    '0000-00-00',
-                    '0000-00-00',
-                    '0000-00-00',
-                    0,
-                    0,
-                    'no',
-                    'no',
-                    0,
-                    '0000-00-00',
-                    0,
-                    0,
-                    ''
+                    $idUsuarioCreacion,
+                    CURDATE(),
+                    CURTIME(),
+                    '$ipCreacion',
+                    'activo'
                 )
             ");
+            $idContratoRel = (int)$db->getInsertId();
         }
     } else {
         $resFuncionario = $db->consulta("SELECT id_funcionario FROM funcionario WHERE id_funcionario = $idFuncionario LIMIT 1");
@@ -177,9 +159,9 @@ try {
         if ($idCcosto > 0) {
             if ($idContratoRel > 0) {
                 $resContrato = $db->consulta("
-                    SELECT id
-                    FROM funcionario_contrato
-                    WHERE id = $idContratoRel
+                    SELECT id_funcionario_ccosto
+                    FROM funcionario_ccosto_
+                    WHERE id_funcionario_ccosto = $idContratoRel
                       AND id_funcionario = $idFuncionario
                       AND id_colegio = $idColegio
                     LIMIT 1
@@ -187,33 +169,56 @@ try {
                 $contratoExistente = $db->fetch_array($resContrato);
             } else {
                 $resContrato = $db->consulta("
-                    SELECT id
-                    FROM funcionario_contrato
+                    SELECT id_funcionario_ccosto
+                    FROM funcionario_ccosto_
                     WHERE id_funcionario = $idFuncionario
                       AND id_colegio = $idColegio
-                    ORDER BY
-                        CASE
-                            WHEN fec_fin_contrato = '0000-00-00' OR fec_fin_contrato >= CURDATE() THEN 0
-                            ELSE 1
-                        END,
-                        CASE
-                            WHEN fec_inicio_contrato = '0000-00-00' THEN '1000-01-01'
-                            ELSE fec_inicio_contrato
-                        END DESC,
-                        id DESC
+                      AND id_ccosto = $idCcosto
+                    ORDER BY id_funcionario_ccosto DESC
                     LIMIT 1
                 ");
                 $contratoExistente = $db->fetch_array($resContrato);
             }
 
             if ($contratoExistente) {
-                $contratoId = (int)$contratoExistente['id'];
+                $contratoId = (int)$contratoExistente['id_funcionario_ccosto'];
                 $db->consulta("
-                    UPDATE funcionario_contrato
+                    UPDATE funcionario_ccosto_
                     SET id_ccosto = $idCcosto,
-                        id_cargo = $idCargo
-                    WHERE id = $contratoId
+                        id_cargo = $idCargo,
+                        estado_registro = 'activo',
+                        updated_at = NOW()
+                    WHERE id_funcionario_ccosto = $contratoId
                 ");
+            } else {
+                $idUsuarioCreacion = isset($_SESSION['id_usuario']) ? (int)$_SESSION['id_usuario'] : 0;
+                $ipCreacion = $db->escape(isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '');
+                $db->consulta("
+                    INSERT INTO funcionario_ccosto_ (
+                        id_funcionario,
+                        id_colegio,
+                        id_ccosto,
+                        id_cargo,
+                        id_contrato_origen,
+                        id_usuario_creacion,
+                        fecha_creacion,
+                        hora_creacion,
+                        ip_creacion,
+                        estado_registro
+                    ) VALUES (
+                        $idFuncionario,
+                        $idColegio,
+                        $idCcosto,
+                        $idCargo,
+                        0,
+                        $idUsuarioCreacion,
+                        CURDATE(),
+                        CURTIME(),
+                        '$ipCreacion',
+                        'activo'
+                    )
+                ");
+                $idContratoRel = (int)$db->getInsertId();
             }
         }
     }

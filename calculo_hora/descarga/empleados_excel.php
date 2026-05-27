@@ -3,7 +3,7 @@
 require_once __DIR__ . '/../config.php';
 
 try {
-    $pdo = calculoHoraPdo();
+    $db = calculoHoraDb();
     $defaultColegioId = calculoHoraDefaultColegioId();
     $isSuperAdmin = calculoHoraIsSuperAdmin();
     $ano = (int)date('Y');
@@ -36,28 +36,22 @@ try {
             ON fco.id_funcionario = f.id_funcionario
         INNER JOIN (
             SELECT
-                ctr_sub.id,
+                ctr_sub.id_funcionario_ccosto,
                 ctr_sub.id_funcionario,
                 ctr_sub.id_colegio,
                 ctr_sub.id_ccosto,
                 ctr_sub.id_cargo
             FROM (
                 SELECT
-                    fc.*,
+                    fcc.*,
                     ROW_NUMBER() OVER (
-                        PARTITION BY fc.id_funcionario, fc.id_colegio
+                        PARTITION BY fcc.id_funcionario, fcc.id_colegio
                         ORDER BY
-                            CASE
-                                WHEN fc.fec_fin_contrato = '0000-00-00' OR fc.fec_fin_contrato >= CURDATE() THEN 0
-                                ELSE 1
-                            END,
-                            CASE
-                                WHEN fc.fec_inicio_contrato = '0000-00-00' THEN '1000-01-01'
-                                ELSE fc.fec_inicio_contrato
-                            END DESC,
-                            fc.id DESC
+                            CASE WHEN fcc.estado_registro = 'activo' THEN 0 ELSE 1 END,
+                            fcc.updated_at DESC,
+                            fcc.id_funcionario_ccosto DESC
                     ) AS rn
-                FROM funcionario_contrato fc
+                FROM funcionario_ccosto_ fcc
             ) ctr_sub
             WHERE ctr_sub.rn = 1
         ) ctr
@@ -66,30 +60,25 @@ try {
         LEFT JOIN funcionario_anexo fa
             ON fa.id_funcionario = f.id_funcionario
            AND fa.id_colegio = ctr.id_colegio
-           AND fa.ano = :ano
+           AND fa.ano = $ano
         LEFT JOIN cargo car
             ON car.id_cargo = ctr.id_cargo
         LEFT JOIN colegio co
             ON co.id_colegio = ctr.id_colegio
         WHERE (fco.vigente = 'si' OR fco.vigente IS NULL OR fco.vigente = '')
+          AND ctr.id_ccosto NOT IN (2817, 9900, 9901)
     ";
-    $params = ['ano' => $ano];
-
     if ($effectiveColegioId !== null) {
-        $sql .= " AND ctr.id_colegio = :id_colegio ";
-        $params['id_colegio'] = $effectiveColegioId;
+        $sql .= " AND ctr.id_colegio = " . (int)$effectiveColegioId . " ";
     }
 
     if ($selectedCcosto > 0) {
-        $sql .= " AND ctr.id_ccosto = :id_ccosto ";
-        $params['id_ccosto'] = $selectedCcosto;
+        $sql .= " AND ctr.id_ccosto = " . (int)$selectedCcosto . " ";
     }
 
     $sql .= " ORDER BY f.ape_paterno, f.ape_materno, f.nombre ";
 
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute($params);
-    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $rows = calculoHoraFetchAll($db->consulta($sql));
 
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="calculo_hora_funcionarios.csv"');

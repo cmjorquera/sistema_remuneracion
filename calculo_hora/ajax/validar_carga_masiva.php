@@ -34,25 +34,20 @@ function chcmExcelSchedule($row)
     return $out;
 }
 
-function chcmDbSchedule(PDO $pdo, $idFuncionario, $idColegio, $ano)
+function chcmDbSchedule(MySQL $db, $idFuncionario, $idColegio, $ano)
 {
-    $stmt = $pdo->prepare("
+    $stmt = $db->consulta("
         SELECT dia, m_inicio, m_fin, t_inicio, t_fin, COALESCE(observacion, '') AS observacion
         FROM funcionario_horario
-        WHERE id_funcionario = :id_funcionario
-          AND id_colegio = :id_colegio
-          AND ano = :ano
+        WHERE id_funcionario = " . (int)$idFuncionario . "
+          AND id_colegio = " . (int)$idColegio . "
+          AND ano = " . (int)$ano . "
           AND dia BETWEEN 1 AND 5
         ORDER BY dia
     ");
-    $stmt->execute(array(
-        'id_funcionario' => $idFuncionario,
-        'id_colegio' => $idColegio,
-        'ano' => $ano,
-    ));
 
     $rows = array();
-    while ($row = $stmt->fetch()) {
+    while ($row = $db->fetch_array($stmt)) {
         $dia = (int)$row['dia'];
         $rows[$dia] = array(
             'dia' => $dia,
@@ -114,21 +109,7 @@ try {
         calculoHoraJsonResponse(array('ok' => false, 'msg' => 'No hay filas para validar.'));
     }
 
-    $pdo = calculoHoraPdo();
-    $stmtFuncionario = $pdo->prepare("
-        SELECT id_funcionario, run, nombre, ape_paterno, ape_materno
-        FROM funcionario
-        WHERE run = :run
-        LIMIT 1
-    ");
-    $stmtYears = $pdo->prepare("
-        SELECT ano, COUNT(*) AS total
-        FROM funcionario_horario
-        WHERE id_funcionario = :id_funcionario
-          AND id_colegio = :id_colegio
-        GROUP BY ano
-        ORDER BY ano DESC
-    ");
+    $db = calculoHoraDb();
 
     $preview = array();
     $summary = array('total' => 0, 'nuevos' => 0, 'conflictos' => 0, 'correctos' => 0, 'anteriores' => 0, 'sin_horario' => 0);
@@ -155,8 +136,13 @@ try {
             'horario_anterior' => array(),
         );
 
-        $stmtFuncionario->execute(array('run' => $run));
-        $funcionario = $stmtFuncionario->fetch();
+        $runEsc = $db->escape($run);
+        $funcionario = $db->fetch_array($db->consulta("
+            SELECT id_funcionario, run, nombre, ape_paterno, ape_materno
+            FROM funcionario
+            WHERE run = '$runEsc'
+            LIMIT 1
+        "));
 
         if (!$funcionario) {
             $item['estado'] = 'Funcionario no existe';
@@ -171,11 +157,14 @@ try {
         $item['ape_paterno'] = $funcionario['ape_paterno'];
         $item['ape_materno'] = $funcionario['ape_materno'];
 
-        $stmtYears->execute(array(
-            'id_funcionario' => $item['id_funcionario'],
-            'id_colegio' => $idColegio,
-        ));
-        $years = $stmtYears->fetchAll();
+        $years = calculoHoraFetchAll($db->consulta("
+            SELECT ano, COUNT(*) AS total
+            FROM funcionario_horario
+            WHERE id_funcionario = " . (int)$item['id_funcionario'] . "
+              AND id_colegio = " . (int)$idColegio . "
+            GROUP BY ano
+            ORDER BY ano DESC
+        "));
 
         if (empty($years)) {
             $item['estado'] = 'Funcionario existe sin horario';
@@ -201,14 +190,14 @@ try {
             $item['estado_key'] = 'anterior';
             $item['ano_anterior'] = $previousYear;
             if ($previousYear > 0) {
-                $item['horario_anterior'] = chcmDbSchedule($pdo, $item['id_funcionario'], $idColegio, $previousYear);
+                $item['horario_anterior'] = chcmDbSchedule($db, $item['id_funcionario'], $idColegio, $previousYear);
             }
             $summary['anteriores']++;
             $preview[] = $item;
             continue;
         }
 
-        $actual = chcmDbSchedule($pdo, $item['id_funcionario'], $idColegio, $ano);
+        $actual = chcmDbSchedule($db, $item['id_funcionario'], $idColegio, $ano);
         $item['horario_actual'] = $actual;
 
         if (chcmSameSchedule($excelSchedule, $actual)) {
